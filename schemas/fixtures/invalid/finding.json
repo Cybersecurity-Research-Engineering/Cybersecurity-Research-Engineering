@@ -1,0 +1,15 @@
+{
+  "schema_version": "99.0",
+  "finding_id": "finding:1",
+  "source_tool": "fixture",
+  "asset_id": "asset:1",
+  "observed_at": "2026-12-12T12:00:00Z",
+  "title": "Missing header",
+  "category": "configuration",
+  "severity": "medium",
+  "confidence": "high",
+  "status": "observed",
+  "evidence": [
+    "evidence:1"
+  ]
+}
