@@ -1,0 +1,12 @@
+{
+  "schema_version": "99.0",
+  "evidence_id": "evidence:1",
+  "media_type": "text/plain",
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "collected_at": "2026-12-12T12:00:00Z",
+  "collector": "fixture",
+  "source_asset_id": "asset:1",
+  "storage_ref": "fixture://1",
+  "redacted": false,
+  "size_bytes": 10
+}
