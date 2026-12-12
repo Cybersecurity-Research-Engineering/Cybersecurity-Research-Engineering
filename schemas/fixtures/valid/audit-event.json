@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "event:1",
+  "actor": "operator",
+  "action": "inspect",
+  "target": "asset:1",
+  "occurred_at": "2026-12-12T12:00:00Z",
+  "outcome": "success",
+  "previous_hash": null,
+  "details": {},
+  "event_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+}
