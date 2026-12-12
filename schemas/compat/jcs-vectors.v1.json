@@ -1,7 +1,7 @@
 {
   "format": "cybersecurity-research-engineering.jcs-vectors.v1",
   "canonicalization": "RFC8785",
-  "description": "Project-owned regression vectors plus an RFC 8785 Section 3.2.2 canonicalization example. Negative cases must be rejected by strict parsing before canonicalization. Hashes are SHA-256 over the exact UTF-8 canonical string.",
+  "description": "Project-owned regression vectors plus an RFC 8785 Section 3.2.2 example. SHA-256 fields cover exact UTF-8 canonical bytes where present.",
   "positive": [
     {
       "id": "object-key-order-ascii",
@@ -43,7 +43,7 @@
       "id": "rfc8785-section-3-2-2-example",
       "source": "RFC 8785 Section 3.2.2",
       "input": "{\"numbers\":[333333333.33333329,1E30,4.50,2e-3,0.000000000000000000000000001],\"string\":\"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\",\"literals\":[null,true,false]}",
-      "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"
+      "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}"
     }
   ],
   "negative": [
