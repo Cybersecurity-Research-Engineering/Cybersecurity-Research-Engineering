@@ -11,9 +11,11 @@ const ajv = new Ajv2020({allErrors: true, strict: true});
 addFormats(ajv);
 
 let failures = 0;
+const validatorsByFile = {};
 for (const file of fs.readdirSync(schemaDir).filter((x) => x.endsWith(".schema.json")).sort()) {
   const schema = JSON.parse(fs.readFileSync(path.join(schemaDir, file), "utf8"));
   const validator = ajv.compile(schema);
+  validatorsByFile[file] = validator;
   const fixture = file.replace(".schema.json", ".json");
   const valid = JSON.parse(fs.readFileSync(path.join(validDir, fixture), "utf8"));
   const invalid = JSON.parse(fs.readFileSync(path.join(invalidDir, fixture), "utf8"));
@@ -46,8 +48,7 @@ for (const reportPath of reportPaths) {
   }
   for (const bundle of bundles) {
     for (const [field, schemaFile] of Object.entries(schemaByField)) {
-      const schema = JSON.parse(fs.readFileSync(path.join(schemaDir, schemaFile), "utf8"));
-      const validate = ajv.compile(schema);
+      const validate = validatorsByFile[schemaFile];
       for (const [index, record] of bundle[field].entries()) {
         if (!validate(record)) {
           console.error("Generated record rejected:", reportPath, field, index, validate.errors);
