@@ -175,7 +175,7 @@ def create_evidence(*, evidence_id: str, media_type: str, content: bytes,
         "size_bytes": len(content),
     }
     canonical_json(record)
-    return record
+    return validate_evidence(record)
 
 
 def verify_evidence(record: Any, content: bytes) -> bool:
@@ -223,7 +223,7 @@ def validate_authorization_scope(record: Any, *, now: datetime | None = None) ->
         if isinstance(value, bool) or not isinstance(value, int) or value < 1 or value > 100:
             raise ContractError(f"{field} must be an integer between 1 and 100")
     canonical_json(record)
-    return validate_evidence(record)
+    return record
 
 
 def validate_evidence(record: Any) -> dict[str, Any]:
