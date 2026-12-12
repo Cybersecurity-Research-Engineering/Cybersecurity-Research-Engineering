@@ -1,40 +1,47 @@
 # Cybersecurity Research & Engineering
 
-An open-source ecosystem for Blue Team, Red Team, and security research tools. Linux is a first-class supported platform.
+A Linux-first open-source ecosystem for Blue Team, authorized Red Team and security research.
 
 ## Mission
-Build modular, independently installable, secure-by-default tools that produce reproducible, evidence-backed results.
+Build modular, independently testable security tools that produce reproducible, evidence-backed results and share versioned contracts.
 
 ## Divisions
 - Blue Team: detection, monitoring, investigation, response and recovery.
 - Red Team: explicitly authorized reconnaissance and security assessment.
-- Security Research: controlled experiments, malware analysis in isolation, AI security and benchmarks.
-- Shared Infrastructure: schemas, SDKs, evidence, assets, policy, events, identity and audit.
-- Integrated Platform: correlate findings, evidence, assets, incidents and remediation.
+- Security Research: controlled experiments, isolated malware analysis, AI security and benchmarks.
+- Shared Infrastructure: schemas, SDKs, evidence, assets, policy, events and audit.
+- Integrated Platform: correlate findings, assets, evidence, incidents and remediation.
 
-## Current implementation
-The central repository currently contains:
-- **Core Security SDK prototype** (core-security-sdk/python): bounded strict JSON parsing, Asset/Finding validation, evidence SHA-256 integrity metadata, explicit authorization-scope validation, exact-match target/test policy checks, and hash-linked audit events.
-- **Red SurfaceScout**: explicit-scope hostname handling.
-- **Red VulnProof**: offline package/advisory matching.
-- **Blue ExposureGraph**: explainable exposure prioritization.
-- **Blue PatchVerify**: read-only Linux package inventory and expected-state checks.
-- **Red HeaderCheck**: offline HTTP security-header and cookie-flag review.
-- **Red APIContractAudit**: offline OpenAPI JSON security-contract review.
+## Implemented prototypes
+- **SurfaceScout** — explicit-scope hostname validation and DNS observations, with offline scope-validation mode.
+- **VulnProof** — offline package/advisory exact-version matching.
+- **ExposureGraph** — explainable exposure prioritization.
+- **PatchVerify** — read-only Linux package inventory and expected-state verification.
+- **HeaderCheck** — offline HTTP security-header and cookie-flag review.
+- **APIContractAudit** — offline OpenAPI 3.x JSON security-contract linting.
+- **SupplyChainHunter** — offline CycloneDX 1.4–1.6 and SPDX 2.3 JSON SBOM analysis, dependency-reference integrity, package identity and local advisory matching.
+- **Core Security SDK** — Python reference implementation for shared contracts, evidence digests, scope policy and audit events.
+- **Shared JSON Schemas** — Draft 2020-12 contracts for Asset, Finding, Evidence Metadata, Authorization Scope and Audit Event.
 
-These are prototypes, not stable releases. Static findings are not proof of runtime exploitability. The SDK's authorization checks do not establish the authority of an approver or replace runtime policy enforcement. See each tool's documentation for limitations.
+All tools remain prototypes. The SBOM and advisory checks are static signals, not proof of compromise, exploitability, package provenance or license compliance.
+
+## Common contracts and compatibility
+The schemas in `schemas/v1` are the language-neutral interchange definition. Python `jsonschema` and Node.js Ajv validate the same valid/invalid fixture corpus in CI. Tool adapters can emit shared Asset/Finding/Evidence records; SupplyChainHunter emits them by default, while existing prototypes expose them with `--contracts`.
+
+See:
+- [Schema governance](schemas/README.md)
+- [Core Security SDK](core-security-sdk/README.md)
+- [Tool catalogue](docs/tools/catalogue.md)
+- [Vulnerability hunting prototypes](prototypes/vulnerability-hunting/README.md)
+- [SupplyChainHunter](prototypes/supply-chain-hunter/README.md)
 
 ## Linux-first commitment
-Initial distribution targets are Ubuntu LTS, Debian stable, Fedora and Arch Linux. Every tool must document tested distributions, dependencies, privilege requirements, installation, upgrade and uninstall paths. CI must test installation, non-root operation, permission boundaries and runtime behavior. No tool may silently require root.
+Initial distribution targets are Ubuntu LTS, Debian stable, Fedora and Arch Linux. Every tool must document tested distributions, dependencies, privilege requirements, installation, upgrade and uninstall paths. No tool may silently require root. CI currently exercises Python 3.11–3.13 on Ubuntu; this is not yet a full four-distribution compatibility matrix.
 
-## Engineering priorities
-1. Evolve shared contracts into versioned, language-neutral schemas and compatibility tests.
-2. Integrate the existing prototypes with common findings, evidence and audit interfaces.
-3. Add SBOM and software-supply-chain assessment, identity exposure analysis, attack-path correlation, and AI application security research as independently tested workstreams.
-4. Expand Linux distribution coverage, security testing, packaging and independent review before claiming production readiness.
+## Security and release posture
+Active Red Team testing requires explicit authorization, target scope, exclusions, rate limits, redirect/IP boundary enforcement and auditability. No stealth, persistence, credential theft or uncontrolled exploitation. Blue Team collection is read-only by default. Malware analysis must be isolated.
 
-## Safety
-Active Red Team testing requires explicit authorization, target scope, exclusions, rate limits and auditability. No stealth, persistence, credential theft or uncontrolled malware execution. Malware analysis must be isolated.
+The current internal adversarial review is not an independent third-party security audit. External review remains a release blocker. Do not treat any prototype as production-ready.
 
 ## Repository model
-This repository coordinates architecture, shared foundations, prototypes, standards, governance and roadmap. Individual mature tools may move to independent repositories with separate release gates; no listed prototype is implied to be production-ready.
+This repository coordinates architecture, shared foundations, prototypes, standards, governance and roadmap. Mature tools may move to independent repositories only after specification, security review, compatibility evidence and separate release gates. S.I.G.I.L and unrelated research projects are outside this repository.
