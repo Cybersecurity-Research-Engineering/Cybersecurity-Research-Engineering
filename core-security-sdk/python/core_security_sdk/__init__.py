@@ -77,8 +77,13 @@ def canonical_json(value: Any) -> bytes:
 
 def strict_json_loads(raw: str | bytes, *, max_bytes: int = MAX_RECORD_BYTES) -> Any:
     """Parse bounded JSON while rejecting duplicate object keys and non-finite numbers."""
+    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
+        raise ContractError("max_bytes must be a positive integer")
     if isinstance(raw, str):
-        data = raw.encode("utf-8")
+        try:
+            data = raw.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise ContractError("JSON text contains invalid Unicode") from exc
     elif isinstance(raw, bytes):
         data = raw
     else:
@@ -179,8 +184,9 @@ def create_evidence(*, evidence_id: str, media_type: str, content: bytes,
 
 
 def verify_evidence(record: Any, content: bytes) -> bool:
-    if not isinstance(record, dict) or not isinstance(content, bytes):
-        raise ContractError("evidence record and byte content are required")
+    if not isinstance(content, bytes):
+        raise ContractError("evidence content must be bytes")
+    validate_evidence(record)
     digest = record.get("sha256")
     if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
         raise ContractError("evidence sha256 is malformed")
@@ -287,7 +293,7 @@ def validate_audit_event(record: Any) -> dict[str, Any]:
 def create_audit_event(*, event_id: str, actor: str, action: str, target: str,
                        occurred_at: str, outcome: str, previous_hash: str | None = None,
                        details: dict[str, Any] | None = None) -> dict[str, Any]:
-    if previous_hash is not None and not _SHA256.fullmatch(previous_hash):
+    if previous_hash is not None and (not isinstance(previous_hash, str) or not _SHA256.fullmatch(previous_hash)):
         raise ContractError("previous_hash must be a lowercase SHA-256 digest")
     if details is not None and not isinstance(details, dict):
         raise ContractError("audit details must be an object")
@@ -306,8 +312,7 @@ def create_audit_event(*, event_id: str, actor: str, action: str, target: str,
 def verify_audit_chain(events: Iterable[dict[str, Any]]) -> bool:
     previous: str | None = None
     for event in events:
-        if not isinstance(event, dict):
-            raise ContractError("audit chain entries must be objects")
+        validate_audit_event(event)
         if event.get("previous_hash") != previous:
             return False
         supplied_hash = event.get("event_hash")
