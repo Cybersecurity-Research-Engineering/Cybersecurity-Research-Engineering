@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from core_security_sdk import (
-    canonical_json, create_evidence, strict_json_loads, validate_asset,
+    asset_id_for_locator, canonical_json, create_evidence, strict_json_loads, validate_asset,
     validate_finding,
 )
 
@@ -40,11 +40,6 @@ def _nonempty(value: Any, field: str, limit: int = 4096) -> str:
     return value.strip()
 
 
-def _component_id(index: int, ref: str) -> str:
-    digest = hashlib.sha256(ref.encode("utf-8")).hexdigest()[:20]
-    return f"component:{index}:{digest}"
-
-
 def _normalize_cyclonedx(doc: dict) -> tuple[list[dict], list[dict], list[str]]:
     version = doc.get("specVersion")
     if version not in {"1.4", "1.5", "1.6"}:
@@ -52,8 +47,29 @@ def _normalize_cyclonedx(doc: dict) -> tuple[list[dict], list[dict], list[str]]:
     raw_components = doc.get("components", [])
     if not isinstance(raw_components, list):
         raise ValueError("CycloneDX components must be an array")
+    metadata = doc.get("metadata", {})
+    if metadata is not None and not isinstance(metadata, dict):
+        raise ValueError("CycloneDX metadata must be an object")
+    flattened = []
+    root_component = metadata.get("component") if metadata else None
+    if root_component is not None:
+        if not isinstance(root_component, dict):
+            raise ValueError("CycloneDX metadata.component must be an object")
+        flattened.append(root_component)
+    stack = list(reversed(raw_components))
+    while stack:
+        item = stack.pop()
+        if not isinstance(item, dict):
+            raise ValueError("CycloneDX component entries must be objects")
+        flattened.append(item)
+        nested = item.get("components", [])
+        if not isinstance(nested, list):
+            raise ValueError("nested CycloneDX components must be an array")
+        stack.extend(reversed(nested))
+        if len(flattened) > 100000:
+            raise ValueError("SBOM component count exceeds 100000")
     components = []
-    for index, item in enumerate(raw_components):
+    for index, item in enumerate(flattened):
         if not isinstance(item, dict):
             raise ValueError(f"CycloneDX component {index} must be an object")
         name = _nonempty(item.get("name"), f"components[{index}].name", 1024)
@@ -96,7 +112,7 @@ def _normalize_cyclonedx(doc: dict) -> tuple[list[dict], list[dict], list[str]]:
         components.append({"name": name, "version": version_value or "unknown",
                            "purl": purl, "bom_ref": ref, "hashes": normalized_hashes,
                            "licenses": sorted(set(normalized_licenses)),
-                           "ecosystem": (purl.split("/", 1)[0][4:] if purl else "unknown"),
+                           "ecosystem": (purl.split(":", 1)[1].split("/", 1)[0] if purl else "unknown"),
                            "source_index": index})
     dependencies = doc.get("dependencies", [])
     if not isinstance(dependencies, list):
@@ -109,9 +125,6 @@ def _normalize_cyclonedx(doc: dict) -> tuple[list[dict], list[dict], list[str]]:
         if not isinstance(depends_on, list) or any(not isinstance(x, str) for x in depends_on):
             raise ValueError(f"dependencies[{index}].dependsOn must be an array of strings")
         edges.extend({"from": dependency["ref"], "to": target} for target in depends_on)
-    metadata = doc.get("metadata", {})
-    if metadata is not None and not isinstance(metadata, dict):
-        raise ValueError("CycloneDX metadata must be an object")
     return components, edges, ["CycloneDX " + version]
 
 
@@ -235,17 +248,18 @@ def analyze(doc: Any, advisories_doc: Any = None, *, now: datetime | None = None
     advisories = validate_advisories(advisories_doc) if advisories_doc is not None else []
     assets, findings, evidence_records, components_out = [], [], [], []
     for index, component in enumerate(components):
-        asset_id = _component_id(index, component["bom_ref"])
+        locator = f'{component["ecosystem"]}:{component["name"]}@{component["version"]}'
+        asset_id = asset_id_for_locator(locator)
         asset = {"schema_version": "1.0", "asset_id": asset_id,
                  "asset_type": "software_component",
-                 "locator": component["purl"] or f'{component["name"]}@{component["version"]}',
+                 "locator": locator,
                  "observed_at": observed_at, "source": TOOL_NAME,
                  "labels": [component["ecosystem"]]}
         validate_asset(asset)
         assets.append(asset)
         components_out.append({**component, "asset_id": asset_id})
         content = canonical_json(component)
-        evidence_id = f"evidence:sbom:{index}:{hashlib.sha256(content).hexdigest()[:16]}"
+        evidence_id = "evidence:sbom:" + hashlib.sha256((asset_id + hashlib.sha256(content).hexdigest()).encode()).hexdigest()[:20]
         evidence = create_evidence(
             evidence_id=evidence_id, media_type="application/json", content=content,
             collected_at=observed_at, collector=TOOL_NAME, source_asset_id=asset_id,
@@ -254,7 +268,7 @@ def analyze(doc: Any, advisories_doc: Any = None, *, now: datetime | None = None
 
         def add_finding(suffix: str, title: str, category: str, severity: str,
                         confidence: str, description: str, remediation: str) -> None:
-            finding_id = f"finding:sch:{index}:{suffix}"
+            finding_id = "finding:sch:" + hashlib.sha256((asset_id + suffix).encode()).hexdigest()[:24]
             finding = {"schema_version": "1.0", "finding_id": finding_id,
                        "source_tool": TOOL_NAME, "asset_id": asset_id,
                        "observed_at": observed_at, "title": title,
@@ -269,9 +283,9 @@ def analyze(doc: Any, advisories_doc: Any = None, *, now: datetime | None = None
             add_finding("no-purl", "Component has no package URL", "sbom_completeness",
                         "medium", "high", "A stable package URL is absent; cross-tool package identity is weaker.",
                         "Add a valid Package URL (purl) using the correct package type, namespace and version.")
-        if not component["hashes"]:
-            add_finding("no-hash", "Component has no cryptographic hash", "sbom_integrity",
-                        "medium", "high", "No supported cryptographic package hash was supplied.",
+        if not any(item["alg"] in {"SHA-256", "SHA-384", "SHA-512"} for item in component["hashes"]):
+            add_finding("no-hash", "Component has no supported strong cryptographic hash", "sbom_integrity",
+                        "medium", "high", "No supported SHA-256, SHA-384 or SHA-512 package hash was supplied.",
                         "Record a trusted SHA-256 or stronger package artifact digest at build or acquisition time.")
         if not component["licenses"]:
             add_finding("no-license", "Component has no declared license", "sbom_governance",
