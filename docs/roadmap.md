@@ -11,22 +11,13 @@ This roadmap sequences implementation; dates are planning estimates, not release
 - [ ] Add versioned JSON Schemas and contract compatibility tests.
 - [ ] Add repository templates, CI baselines, dependency and secret scanning.
 
-## Phase 1 — First three repositories
-1. core-security-sdk
-   - Asset, Finding, Evidence, Event and AuthorizationScope schemas.
-   - Validation, serialization, versioning and compatibility fixtures.
-   - Evidence digest verification and audit-event helpers.
-   - Initial Python SDK; add Go/Rust bindings only against stable contracts.
-2. blue-logsentinel
-   - JSON/structured log ingestion and normalization.
-   - Deterministic, explainable detection rules.
-   - Event correlation and evidence-backed findings.
-   - Safe handling of malformed, oversized and sensitive log records.
-3. red-webprobe
-   - Explicit target registration and authorization scope.
-   - Passive HTTP response, security header, cookie and TLS inspection.
-   - Passive technology hints with confidence and provenance.
-   - Safe request limits, redirect scope enforcement and reproducible reports.
+## Phase 1 — Shared contracts and first operational tools
+1. core-security-sdk: Asset, Finding, Evidence, Event and AuthorizationScope schemas; validation, versioning, evidence digest verification and audit helpers.
+2. red-surface-scout: explicitly scoped asset inventory and attack-surface change detection.
+3. red-vulnproof: safe validation of suspected vulnerabilities without weaponized exploitation.
+4. blue-exposuregraph: correlate asset inventory, vulnerability data, reachability, identity and controls into explainable exposure paths.
+5. blue-patchverify: independently verify remediation and detect regressions.
+6. blue-logsentinel and red-webprobe remain the initial log-analysis and web-configuration workstreams; avoid parallel implementation overload by sequencing MVPs.
 
 ## Phase 2 — Linux engineering and integration
 - Distribution CI for Ubuntu LTS, Debian stable, Fedora and Arch Linux.
