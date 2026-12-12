@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from core_security_sdk import (
     ContractError, create_audit_event, create_evidence, strict_json_loads,
     validate_asset, validate_authorization_scope, validate_finding,
-    verify_audit_chain, verify_evidence,
+    verify_audit_chain, verify_evidence, validate_audit_event, validate_evidence,
 )
 
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
@@ -71,6 +71,35 @@ class ContractTests(unittest.TestCase):
             storage_ref="evidence://fixture/1", redacted=True)
         self.assertTrue(verify_evidence(evidence, data))
         self.assertFalse(verify_evidence(evidence, data+b"tampered"))
+
+
+    def test_evidence_contract_rejects_unknown_fields_and_bad_size(self):
+        evidence = create_evidence(evidence_id="evidence:2", media_type="text/plain",
+            content=b"x", collected_at="2026-12-12T12:00:00Z", collector="test",
+            source_asset_id="asset:1", storage_ref="evidence://fixture/2", redacted=False)
+        validate_evidence(evidence)
+        evidence["unexpected"] = True
+        with self.assertRaises(ContractError): validate_evidence(evidence)
+        evidence.pop("unexpected")
+        evidence["size_bytes"] = True
+        with self.assertRaises(ContractError): validate_evidence(evidence)
+
+    def test_audit_event_validator_recomputes_hash(self):
+        event = create_audit_event(event_id="event:validation", actor="operator",
+            action="inspect", target="asset:1", occurred_at="2026-12-12T12:00:00Z",
+            outcome="success")
+        self.assertEqual(validate_audit_event(event), event)
+        event["outcome"] = "tampered"
+        with self.assertRaises(ContractError): validate_audit_event(event)
+
+    def test_strict_json_rejects_invalid_unicode_and_bad_limit(self):
+        with self.assertRaises(ContractError): strict_json_loads("\\ud800")
+        with self.assertRaises(ContractError): strict_json_loads("{}", max_bytes=True)
+
+    def test_asset_rejects_unknown_fields(self):
+        item = self.asset()
+        item["extra"] = "not-in-contract"
+        with self.assertRaises(ContractError): validate_asset(item)
 
     def test_audit_chain_detects_mutation_and_reordering(self):
         first=create_audit_event(event_id="event:1", actor="operator", action="inspect",
