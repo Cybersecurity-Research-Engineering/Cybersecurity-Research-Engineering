@@ -1,0 +1,17 @@
+{
+  "schema_version": "99.0",
+  "engagement_id": "engagement:1",
+  "authorized": true,
+  "approval_ref": "approval-1",
+  "not_before": "2026-12-12T11:00:00Z",
+  "expires_at": "2026-12-12T13:00:00Z",
+  "allowed_targets": [
+    "app.example"
+  ],
+  "excluded_targets": [],
+  "permitted_tests": [
+    "http_headers"
+  ],
+  "max_requests_per_second": 2,
+  "max_concurrency": 1
+}
