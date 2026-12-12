@@ -1,32 +1,26 @@
 # Core Security SDK — prototype 0.1.0
 
-A dependency-free Python reference implementation for shared ecosystem contracts. It provides bounded strict JSON parsing, deterministic JSON serialization, basic Asset and Finding validation, Evidence SHA-256 integrity records, explicit AuthorizationScope validation with exact-match fail-closed target/test checks, and hash-linked audit events.
+Dependency-free Python reference implementation for the ecosystem's shared contracts.
 
-## Quick start
-
-```python
-from core_security_sdk import validate_finding, create_evidence, verify_evidence
-
-finding = validate_finding(record_from_tool)
-evidence = create_evidence(
-    evidence_id="evidence:001", media_type="text/plain", content=b"captured output",
-    collected_at="2026-12-12T12:00:00Z", collector="my-tool/0.1",
-    source_asset_id="asset:001", storage_ref="evidence://case/001", redacted=True,
-)
-assert verify_evidence(evidence, b"captured output")
-```
+## Capabilities
+- Bounded strict JSON parsing; duplicate object keys and non-finite numbers are rejected.
+- Asset, Finding, Evidence Metadata, Authorization Scope and Audit Event runtime validators.
+- Stable cross-tool Asset ID derivation from the exact normalized locator.
+- Evidence SHA-256 integrity records and verification.
+- Exact-match authorization target/test checks with explicit exclusion precedence.
+- Hash-linked audit events and tamper detection.
+- Observation adapters that emit shared records and include the evidence payloads needed to verify report-local digests.
 
 ## Security semantics and limitations
-
-- A valid AuthorizationScope is a syntactically valid, time-valid declaration; it is **not** proof that the approver had authority, and it does not authorize or execute an operation. The SDK exact-match helper rejects unlisted targets, excluded targets, and unpermitted test classes, but callers must still enforce revocation, operator identity, resolved-IP/redirect boundaries, and runtime rate/concurrency limits immediately before each action.
-- Evidence hashes provide integrity checking only when the expected digest is trusted. They do not provide confidentiality, authenticity, secure storage, retention, or chain-of-custody by themselves.
-- Hash-linked audit events are tamper-evident only relative to a trusted checkpoint. They are not append-only storage and do not prevent truncation, deletion, or a privileged attacker from rewriting the entire chain.
-- Asset/Finding validation is intentionally minimal and versioned. It is not yet a complete JSON Schema implementation or a replacement for domain-specific validation.
-- Never put secrets, raw credentials, session cookies, or unredacted personal data in `details`, evidence metadata, or logs.
+- A valid AuthorizationScope is a syntactically valid, time-valid declaration; it does not prove approver authority and does not authorize or execute an operation. Callers must still enforce identity, revocation, DNS/IP and redirect boundaries, and runtime rate/concurrency limits.
+- Evidence hashes provide integrity checking only when the expected digest is trusted. Evidence metadata does not provide confidentiality, authenticity, secure storage or retention by itself.
+- Hash-linked audit events are tamper-evident only relative to a trusted checkpoint. They do not prevent deletion, truncation or rewriting of the full chain.
+- The current Python event hash uses deterministic Python JSON serialization. It is not yet a cross-language canonicalization standard. Other languages must not recompute or rely on it until a separately reviewed canonicalization profile and test vectors are published.
+- Runtime validators and JSON Schema fixtures are tested separately; schema compatibility tests currently use Python jsonschema and Node.js Ajv. More language implementations and generated-record conformance tests remain required.
+- Never pass secrets, raw credentials, session cookies or unredacted personal data to evidence adapters.
 - Python 3.11+, standard library only. Prototype; not a stable release or independently security-reviewed SDK.
 
 ## Tests
-
 ```bash
-python -m unittest discover -s tests -v
+PYTHONPATH=python python -m unittest discover -s python/tests -v
 ```
