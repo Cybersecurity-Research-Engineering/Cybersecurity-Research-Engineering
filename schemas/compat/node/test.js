@@ -12,6 +12,33 @@ const ajv = new Ajv2020({allErrors: true, strict: true});
 addFormats(ajv);
 
 let failures = 0;
+
+// Validate the JCS vector corpus itself. This checks fixture integrity and
+// digest expectations; it is not a JCS canonicalizer conformance test.
+const jcsVectors = JSON.parse(fs.readFileSync(
+  path.join(root, "compat", "jcs-vectors.v1.json"), "utf8"
+));
+if (jcsVectors.canonicalization !== "RFC8785" ||
+    !Array.isArray(jcsVectors.positive) ||
+    !Array.isArray(jcsVectors.negative)) {
+  console.error("Malformed JCS vector corpus envelope");
+  failures++;
+}
+for (const vector of jcsVectors.positive || []) {
+  try {
+    JSON.parse(vector.input);
+    JSON.parse(vector.canonical);
+    const digest = crypto.createHash("sha256")
+      .update(Buffer.from(vector.canonical, "utf8")).digest("hex");
+    if (digest !== vector.sha256) {
+      console.error("JCS vector digest mismatch:", vector.id);
+      failures++;
+    }
+  } catch (error) {
+    console.error("Invalid positive JCS vector:", vector.id, error.message);
+    failures++;
+  }
+}
 const validatorsByFile = {};
 for (const file of fs.readdirSync(schemaDir).filter((x) => x.endsWith(".schema.json")).sort()) {
   const schema = JSON.parse(fs.readFileSync(path.join(schemaDir, file), "utf8"));
