@@ -1,7 +1,7 @@
 # Internal Adversarial Security Review — 2026-12-12
 
 **Repository:** `abeezfaulad/Cybersecurity-Research-Engineering`  
-**Reviewed baseline:** `e3b84f125ec7662f7dd277cbacff1aa4452c6c5d72193bc3bdd2afac1f050106`  
+**Reviewed baseline:** `0e92491bce24692343e555a078dca85b271749ce7c46ecf40c6efb3879a7e32c`  
 **Review type:** Internal static/adversarial review  
 **Independence:** Not independent; author-assisted review  
 **Verdict:** NOT PRODUCTION READY
@@ -92,7 +92,7 @@ Evidence payloads are included in generated reports so report-local SHA-256 dige
 **Severity:** Medium  
 **Status:** Partially mitigated; open
 
-The same valid/invalid schema fixture corpus and generated tool reports are tested with Python `jsonschema` and Node.js Ajv. The current CI validates 2,504 generated shared-contract records across nine tool reports in both runtimes and exercises Python 3.11–3.13. This is meaningful differential coverage but not a broad platform/language matrix. There is no Rust/Go conformance implementation, no property-based/fuzz testing, and no CI matrix across Ubuntu, Debian, Fedora and Arch Linux.
+The same valid/invalid schema fixture corpus and generated tool reports are tested with Python `jsonschema` and Node.js Ajv. The current CI validates 2,502 generated shared-contract records across nine tool reports and exercises Python 3.11–3.13. Separate non-root smoke jobs pass on Debian stable, Fedora and Arch Linux. This is meaningful compatibility coverage but not a broad language matrix. There is no Rust/Go conformance implementation or property-based/fuzz testing.
 
 **Required remediation**
 - Add Rust and/or Go schema conformance harnesses.
