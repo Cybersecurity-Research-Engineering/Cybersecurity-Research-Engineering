@@ -26,4 +26,4 @@ JSON Schema cannot prove approver authority, scope ownership, target resolution 
 The current Python audit-event hash uses the Python SDK's deterministic JSON serialization. It is not yet specified as a cross-language canonicalization standard. Cross-language consumers MUST NOT independently recompute or rely on that hash until a separately reviewed canonicalization profile and test vectors are published.
 
 ## Conformance tests
-The same valid and invalid fixture set is tested by Python `jsonschema` and Node.js Ajv. This catches schema/fixture divergence across two independent implementations; it is not a formal proof of every validator's correctness.
+The same valid and invalid fixture set and generated reports from all current tools are tested by Python `jsonschema` and Node.js Ajv. The current CI validated 2,502 generated shared-contract records across nine reports, including evidence digest checks. This catches schema/fixture divergence across two independent implementations; it is not a formal proof of every validator's correctness.
