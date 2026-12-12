@@ -28,9 +28,9 @@ This is a roadmap, not a claim that every tool is implemented. Each tool receive
 | ReconForge | Scoped asset discovery and inventory | Go |
 | PortScope | Controlled port and service discovery | Rust |
 | WebProbe | Passive web configuration and safe validation | Python |
-| APIProbe | API security configuration and authorization assessment | Python |
+| APIProbe | API security configuration and authorization assessment | Python |\n| APIContractAudit | Offline OpenAPI security-contract linting; no deployed endpoint testing | Python |
 | VulnScan | Vulnerability identification with safe checks | Go |
-| HeaderCheck | HTTP security configuration assessment | Python |
+| HeaderCheck | Offline HTTP security-header and cookie-attribute review from captured metadata | Python |
 | TLSAnalyzer | TLS configuration assessment | Rust |
 | PasswordAudit | Password policy and hash-strength auditing on authorized data | Rust |
 | AccessTest | Authorization boundary testing in approved environments | Python |
