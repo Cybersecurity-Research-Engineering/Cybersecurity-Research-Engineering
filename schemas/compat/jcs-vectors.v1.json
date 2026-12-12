@@ -1,37 +1,49 @@
 {
   "format": "cybersecurity-research-engineering.jcs-vectors.v1",
   "canonicalization": "RFC8785",
-  "description": "Project-owned baseline vectors. Negative cases must be rejected by strict parsing before canonicalization.",
+  "description": "Project-owned regression vectors plus an RFC 8785 Section 3.2.2 canonicalization example. Negative cases must be rejected by strict parsing before canonicalization. Hashes are SHA-256 over the exact UTF-8 canonical string.",
   "positive": [
     {
       "id": "object-key-order-ascii",
       "input": "{\"b\":2,\"a\":1}",
-      "canonical": "{\"a\":1,\"b\":2}"
+      "canonical": "{\"a\":1,\"b\":2}",
+      "sha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777"
     },
     {
       "id": "array-order-preserved",
       "input": "[3,1,2]",
-      "canonical": "[3,1,2]"
+      "canonical": "[3,1,2]",
+      "sha256": "51bda7ab4e44726cde71fcb6e4b515357059bb6b6dd5146d1fc50f73f11678c6"
     },
     {
       "id": "string-escaping-and-unicode",
       "input": "{\"line\":\"a\\nb\",\"text\":\"café\"}",
-      "canonical": "{\"line\":\"a\\nb\",\"text\":\"café\"}"
+      "canonical": "{\"line\":\"a\\nb\",\"text\":\"café\"}",
+      "sha256": "85606ea083efc102e18f1eda6e305ba7a832b909a473a6f123f4c633c10314d6"
     },
     {
       "id": "number-serialization",
       "input": "[333333333.33333329,4.50,2e-3,1e-6,1e-7,1e+30]",
-      "canonical": "[333333333.3333333,4.5,0.002,0.000001,1e-7,1e+30]"
+      "canonical": "[333333333.3333333,4.5,0.002,0.000001,1e-7,1e+30]",
+      "sha256": "c27db1e58777eeb069b32458b510bd9f7cb9034da83feb410c7f2056546aa741"
     },
     {
       "id": "utf16-ordering-astral-before-bmp-private-use",
       "input": "{\"\\uE000\":1,\"\\uD800\\uDC00\":2}",
-      "canonical": "{\"𐀀\":2,\"\":1}"
+      "canonical": "{\"𐀀\":2,\"\":1}",
+      "sha256": "9d4cdc71dda603c42f9b21d88d0c2ffc31a76cd1bd461d7359406cf169845f1e"
     },
     {
       "id": "no-unicode-normalization",
       "input": "{\"nfc\":\"é\",\"nfd\":\"é\"}",
-      "canonical": "{\"nfc\":\"é\",\"nfd\":\"é\"}"
+      "canonical": "{\"nfc\":\"é\",\"nfd\":\"é\"}",
+      "sha256": "79eae438d105e852f86ea598ffdda91643386fad0b4f336b941528d30fbf1558"
+    },
+    {
+      "id": "rfc8785-section-3-2-2-example",
+      "source": "RFC 8785 Section 3.2.2",
+      "input": "{\"numbers\":[333333333.33333329,1E30,4.50,2e-3,0.000000000000000000000000001],\"string\":\"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\",\"literals\":[null,true,false]}",
+      "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"
     }
   ],
   "negative": [
