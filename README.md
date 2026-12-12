@@ -36,7 +36,7 @@ See:
 - [SupplyChainHunter](prototypes/supply-chain-hunter/README.md)
 
 ## Linux-first commitment
-Initial distribution targets are Ubuntu LTS, Debian stable, Fedora and Arch Linux. Every tool must document tested distributions, dependencies, privilege requirements, installation, upgrade and uninstall paths. No tool may silently require root. CI currently exercises Python 3.11–3.13 on Ubuntu; this is not yet a full four-distribution compatibility matrix.
+Initial distribution targets are Ubuntu LTS, Debian stable, Fedora and Arch Linux. Every tool must document tested distributions, dependencies, privilege requirements, installation, upgrade and uninstall paths. No tool may silently require root. CI exercises Python 3.11–3.13 on Ubuntu and non-root smoke tests on Debian stable, Fedora and Arch Linux. Full install/upgrade/uninstall and permission-boundary coverage remains pending.
 
 ## Security and release posture
 Active Red Team testing requires explicit authorization, target scope, exclusions, rate limits, redirect/IP boundary enforcement and auditability. No stealth, persistence, credential theft or uncontrolled exploitation. Blue Team collection is read-only by default. Malware analysis must be isolated.
