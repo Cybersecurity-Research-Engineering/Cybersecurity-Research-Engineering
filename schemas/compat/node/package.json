@@ -1,0 +1,11 @@
+{
+  "name": "cre-schema-compatibility",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cross-runtime validation for language-neutral CRE JSON Schemas",
+  "scripts": {"test": "node test.js"},
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
+  }
+}
