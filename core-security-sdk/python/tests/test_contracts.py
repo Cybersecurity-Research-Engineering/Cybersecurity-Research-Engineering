@@ -93,7 +93,7 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ContractError): validate_audit_event(event)
 
     def test_strict_json_rejects_invalid_unicode_and_bad_limit(self):
-        with self.assertRaises(ContractError): strict_json_loads("\\ud800")
+        with self.assertRaises(ContractError): strict_json_loads(chr(0xD800))
         with self.assertRaises(ContractError): strict_json_loads("{}", max_bytes=True)
 
     def test_asset_rejects_unknown_fields(self):
