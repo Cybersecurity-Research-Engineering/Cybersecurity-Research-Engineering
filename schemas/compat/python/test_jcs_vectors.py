@@ -4,7 +4,7 @@ import pathlib
 import unittest
 
 
-VECTOR_PATH = pathlib.Path(__file__).with_name("jcs-vectors.v1.json")
+VECTOR_PATH = pathlib.Path(__file__).resolve().parents[1] / "jcs-vectors.v1.json"
 
 
 def _unique_object(pairs):
