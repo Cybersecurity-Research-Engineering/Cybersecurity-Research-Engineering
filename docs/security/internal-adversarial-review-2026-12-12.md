@@ -1,7 +1,7 @@
 # Internal Adversarial Security Review — 2026-12-12
 
 **Repository:** `abeezfaulad/Cybersecurity-Research-Engineering`  
-**Reviewed baseline:** `b9ccc419255533ab5ef69c8cf7191c24968b75621674a2c84c07ab91a002ebcf`  
+**Reviewed baseline:** `e3b84f125ec7662f7dd277cbacff1aa4452c6c5d72193bc3bdd2afac1f050106`  
 **Review type:** Internal static/adversarial review  
 **Independence:** Not independent; author-assisted review  
 **Verdict:** NOT PRODUCTION READY
@@ -90,13 +90,13 @@ Evidence payloads are included in generated reports so report-local SHA-256 dige
 ### CRE-REV-06 — Cross-language and platform coverage remains incomplete
 
 **Severity:** Medium  
-**Status:** Open
+**Status:** Partially mitigated; open
 
-The same valid/invalid schema fixture corpus is currently tested with Python `jsonschema` and Node.js Ajv. This is useful differential coverage but not a broad compatibility matrix. There is no Rust/Go conformance implementation, no property-based/fuzz testing, and no CI matrix across Ubuntu, Debian, Fedora and Arch Linux.
+The same valid/invalid schema fixture corpus and generated tool reports are tested with Python `jsonschema` and Node.js Ajv. The current CI validates 2,504 generated shared-contract records across nine tool reports in both runtimes and exercises Python 3.11–3.13. This is meaningful differential coverage but not a broad platform/language matrix. There is no Rust/Go conformance implementation, no property-based/fuzz testing, and no CI matrix across Ubuntu, Debian, Fedora and Arch Linux.
 
 **Required remediation**
 - Add Rust and/or Go schema conformance harnesses.
-- Add generated-record validation and cross-runtime hash vectors.
+- Add Rust/Go implementations and cross-runtime audit-hash vectors; generated-record validation is now covered in Python and Node.
 - Add fuzz/property testing for parsers, schema validators and malformed nested structures.
 - Add distro container/VM compatibility jobs and non-root/permission tests.
 
@@ -116,12 +116,12 @@ The SDK derives an Asset ID from the exact locator string after trimming surroun
 ### CRE-REV-08 — Tool adapters are an initial bridge, not full platform integration
 
 **Severity:** Medium  
-**Status:** Partially implemented
+**Status:** Partially implemented; generated report conformance added
 
-The existing tools can emit shared records through `--contracts`, and SupplyChainHunter emits them by default. They still retain tool-specific report structures, and the common SDK is not yet a central event/evidence service. There is no shared persistence, cross-tool correlation engine or unified lifecycle.
+The existing tools can emit shared records through `--contracts`, and SupplyChainHunter emits them by default. Generated common records are validated against the published schemas in Python and Node CI. Tools still retain tool-specific report structures, and the common SDK is not yet a central event/evidence service. There is no shared persistence, cross-tool correlation engine or unified lifecycle.
 
 **Required remediation**
-- Add generated output schema validation for every CLI.
+- Keep generated output schema validation enabled for every CLI and add integration tests that correlate identical assets across different tool reports.
 - Introduce shared CLI/report envelope and compatibility version negotiation.
 - Add integration tests that correlate the same asset across tools.
 - Add signed evidence references and a central store only after the evidence design is reviewed.
@@ -155,4 +155,9 @@ The independent third-party review tracked in [Issue #7](https://github.com/abee
 
 ## Retest record
 
-Retest commit SHA and CI run must be added after the implementation changes are complete. The baseline above is not a claim that all findings have been fixed.
+- Reviewed baseline: `e3b84f125ec7662f7dd277cbacff1aa4452c6c5d72193bc3bdd2afac1f050106`.
+- CI run: [48947285166](https://github.com/abeezfaulad/Cybersecurity-Research-Engineering/actions/runs/48947285166) — passed on Python 3.11, 3.12 and 3.13.
+- Per Python version: 23 existing-tool tests, 25 SDK tests, 3 schema fixture tests and 12 SupplyChainHunter tests passed.
+- Generated report conformance: Python/jsonschema validated 2,504 shared-contract records across nine reports; Node/Ajv validated the same generated reports and valid/invalid fixtures. Evidence SHA-256 payloads were verified in both runtimes.
+
+The passing CI run validates the listed tests only. It does not close the findings above or replace an independent third-party review.
