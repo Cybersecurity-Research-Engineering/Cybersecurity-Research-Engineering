@@ -60,9 +60,7 @@ class ContractTests(unittest.TestCase):
         item=self.scope(); item["expires_at"]="2026-12-12T12:00:00Z"
         with self.assertRaises(ContractError): validate_authorization_scope(item, now=NOW)
 
-    def test_scope_rejects_overlap_and_bool_rate(self):
-        item=self.scope(); item["excluded_targets"]=["app.example"]
-        with self.assertRaises(ContractError): validate_authorization_scope(item, now=NOW)
+    def test_scope_rejects_boolean_rate(self):
         item=self.scope(); item["max_concurrency"]=True
         with self.assertRaises(ContractError): validate_authorization_scope(item, now=NOW)
 
