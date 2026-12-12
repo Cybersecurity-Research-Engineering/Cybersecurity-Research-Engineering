@@ -34,6 +34,12 @@ def _utc_datetime(value: Any, field: str) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
+def asset_id_for_locator(locator: str) -> str:
+    """Return a stable cross-tool asset identifier for an identical normalized locator."""
+    normalized = _text(locator, "locator", 2048)
+    return "asset:" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:24]
+
+
 def _identifier(value: Any, field: str) -> str:
     if not isinstance(value, str) or not _ID.fullmatch(value):
         raise ContractError(f"{field} must be a 1-128 character identifier")
