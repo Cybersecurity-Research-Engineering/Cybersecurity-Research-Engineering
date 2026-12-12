@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
+from core_security_sdk import verify_evidence
 
 ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_DIR = ROOT / "schemas" / "v1"
@@ -35,6 +36,11 @@ def main(paths):
         found = False
         for bundle in bundles(report):
             found = True
+            payloads = {item["evidence_id"]: item["content"] for item in bundle.get("evidence_payloads", [])}
+            for evidence in bundle["evidence"]:
+                payload = payloads.get(evidence["evidence_id"])
+                if payload is None or not verify_evidence(evidence, payload.encode("utf-8")):
+                    raise ValueError(f"{path}: evidence payload digest verification failed for {evidence['evidence_id']}")
             for field, schema in SCHEMAS.items():
                 validator = Draft202012Validator(schema, format_checker=FormatChecker())
                 for index, record in enumerate(bundle[field]):
