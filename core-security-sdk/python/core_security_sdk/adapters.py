@@ -5,7 +5,7 @@ import hashlib
 from datetime import datetime, timezone
 from typing import Any, Iterable
 
-from . import canonical_json, create_evidence, validate_asset, validate_finding
+from . import asset_id_for_locator, canonical_json, create_evidence, validate_asset, validate_finding
 
 _ALLOWED_SEVERITIES = {"info", "low", "medium", "high", "critical", "unknown"}
 _ALLOWED_CONFIDENCE = {"low", "medium", "high", "unknown"}
@@ -38,7 +38,7 @@ def bundle_from_observations(source_tool: str, observations: Iterable[dict[str, 
             raise ValueError(f"observation {index} requires locator")
         if not isinstance(asset_type, str) or not asset_type.strip() or len(asset_type) > 64:
             raise ValueError(f"observation {index} requires asset_type")
-        asset_id = _stable_id("asset", locator.strip())
+        asset_id = asset_id_for_locator(locator.strip())
         asset = {"schema_version": "1.0", "asset_id": asset_id,
                  "asset_type": asset_type.strip(), "locator": locator.strip(),
                  "observed_at": timestamp, "source": source_tool}
