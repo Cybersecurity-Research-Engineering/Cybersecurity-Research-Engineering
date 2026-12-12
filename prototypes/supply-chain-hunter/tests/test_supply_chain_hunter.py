@@ -36,7 +36,7 @@ class SupplyChainHunterTests(unittest.TestCase):
         self.assertEqual(len(report["evidence_payloads"]), 2)
         for metadata, payload in zip(report["evidence"], report["evidence_payloads"]):
             self.assertTrue(verify_evidence(metadata, payload["content"].encode("utf-8")))
-        self.assertEqual(report["assets"][0]["asset_id"], asset_id_for_locator("pypi:demo@1.2.3"))
+        self.assertEqual(report["assets"][0]["asset_id"], asset_id_for_locator("pkg:pypi/demo@1.2.3"))
 
 
     def test_nested_cyclonedx_components_are_included(self):
