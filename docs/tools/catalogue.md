@@ -18,6 +18,8 @@ This is a roadmap, not a claim that every tool is implemented. Each tool receive
 | SIEMLite | Event ingestion, search and correlation | Go / Python |
 | CloudGuard | Cloud posture assessment | Go |
 | EndpointGuard | Endpoint telemetry and detection | Rust / Go |
+| **ExposureGraph** | Correlate assets, vulnerabilities, reachability, identity and controls into explainable exposure paths | Python / Go |
+| **PatchVerify** | Independently verify vulnerability remediation and detect regressions | Python / Rust |
 
 ## Red Team — authorized assessment only
 
@@ -28,13 +30,15 @@ This is a roadmap, not a claim that every tool is implemented. Each tool receive
 | WebProbe | Passive web configuration and safe validation | Python |
 | APIProbe | API security configuration and authorization assessment | Python |
 | VulnScan | Vulnerability identification with safe checks | Go |
-| HeaderCheck | HTTP security header assessment | Python |
+| HeaderCheck | HTTP security configuration assessment | Python |
 | TLSAnalyzer | TLS configuration assessment | Rust |
 | PasswordAudit | Password policy and hash-strength auditing on authorized data | Rust |
 | AccessTest | Authorization boundary testing in approved environments | Python |
-| CloudAudit | Cloud configuration assessment | Go |
-| ContainerAudit | Container image and runtime configuration assessment | Go |
+| CloudAudit | Cloud security assessment | Go |
+| ContainerAudit | Container image and runtime security assessment | Go |
 | ReportForge | Reproducible assessment reports | Python |
+| **SurfaceScout** | Authorized attack-surface inventory and change detection | Go |
+| **VulnProof** | Non-destructive, evidence-backed validation of suspected vulnerabilities | Rust / Python |
 
 Active testing requires explicit authorization, declared scope, exclusions, rate limits and audit logs. No stealth, persistence, credential theft or uncontrolled exploitation.
 
