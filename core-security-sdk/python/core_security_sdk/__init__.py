@@ -223,7 +223,7 @@ def validate_authorization_scope(record: Any, *, now: datetime | None = None) ->
         if isinstance(value, bool) or not isinstance(value, int) or value < 1 or value > 100:
             raise ContractError(f"{field} must be an integer between 1 and 100")
     canonical_json(record)
-    return record
+    return validate_evidence(record)
 
 
 def validate_evidence(record: Any) -> dict[str, Any]:
