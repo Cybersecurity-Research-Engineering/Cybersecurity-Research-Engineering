@@ -33,6 +33,32 @@ class SupplyChainHunterTests(unittest.TestCase):
         self.assertTrue(all(f["source_tool"] == "SupplyChainHunter" for f in report["findings"]))
         self.assertEqual(len(report["evidence"]), 2)
 
+
+    def test_nested_cyclonedx_components_are_included(self):
+        doc = self.cdx()
+        doc["components"][0]["components"] = [{
+            "type": "library", "bom-ref": "nested-ref", "name": "nested-lib",
+            "version": "4.2", "purl": "pkg:pypi/nested-lib@4.2",
+            "hashes": [{"alg": "SHA-256", "content": "c" * 64}],
+            "licenses": [{"license": {"id": "MIT"}}]
+        }]
+        doc["dependencies"][0]["dependsOn"].append("nested-ref")
+        report = analyze(doc, now=NOW)
+        self.assertEqual(report["summary"]["component_count"], 3)
+        self.assertIn("nested-ref", {x["bom_ref"] for x in report["components"]})
+
+    def test_cyclonedx_metadata_root_component_is_included(self):
+        doc = self.cdx()
+        doc["metadata"]["component"] = {
+            "type": "application", "bom-ref": "root-app", "name": "demo-app",
+            "version": "5.0", "purl": "pkg:generic/demo-app@5.0",
+            "hashes": [{"alg": "SHA-256", "content": "d" * 64}],
+            "licenses": [{"license": {"id": "MIT"}}]
+        }
+        report = analyze(doc, now=NOW)
+        self.assertEqual(report["summary"]["component_count"], 3)
+        self.assertIn("root-app", {x["bom_ref"] for x in report["components"]})
+
     def test_missing_sbom_metadata_is_reported(self):
         report = analyze(self.cdx(), now=NOW)
         titles = {f["title"] for f in report["findings"]}
