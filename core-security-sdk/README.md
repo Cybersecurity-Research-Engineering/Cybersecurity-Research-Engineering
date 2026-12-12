@@ -1,6 +1,6 @@
 # Core Security SDK — prototype 0.1.0
 
-A dependency-free Python reference implementation for shared ecosystem contracts. It provides bounded strict JSON parsing, deterministic JSON serialization, basic Asset and Finding validation, Evidence SHA-256 integrity records, explicit AuthorizationScope validation, and hash-linked audit events.
+A dependency-free Python reference implementation for shared ecosystem contracts. It provides bounded strict JSON parsing, deterministic JSON serialization, basic Asset and Finding validation, Evidence SHA-256 integrity records, explicit AuthorizationScope validation with exact-match fail-closed target/test checks, and hash-linked audit events.
 
 ## Quick start
 
@@ -18,7 +18,7 @@ assert verify_evidence(evidence, b"captured output")
 
 ## Security semantics and limitations
 
-- A valid AuthorizationScope is a syntactically valid, time-valid declaration; it is **not** proof that the approver had authority, and it does not authorize or execute an operation. Callers must independently enforce target matching, exclusions, test-class permissions, revocation, operator identity, and runtime rate/concurrency limits immediately before each action.
+- A valid AuthorizationScope is a syntactically valid, time-valid declaration; it is **not** proof that the approver had authority, and it does not authorize or execute an operation. The SDK exact-match helper rejects unlisted targets, excluded targets, and unpermitted test classes, but callers must still enforce revocation, operator identity, resolved-IP/redirect boundaries, and runtime rate/concurrency limits immediately before each action.
 - Evidence hashes provide integrity checking only when the expected digest is trusted. They do not provide confidentiality, authenticity, secure storage, retention, or chain-of-custody by themselves.
 - Hash-linked audit events are tamper-evident only relative to a trusted checkpoint. They are not append-only storage and do not prevent truncation, deletion, or a privileged attacker from rewriting the entire chain.
 - Asset/Finding validation is intentionally minimal and versioned. It is not yet a complete JSON Schema implementation or a replacement for domain-specific validation.
