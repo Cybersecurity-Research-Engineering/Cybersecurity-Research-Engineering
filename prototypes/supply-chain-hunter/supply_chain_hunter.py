@@ -248,7 +248,7 @@ def analyze(doc: Any, advisories_doc: Any = None, *, now: datetime | None = None
     advisories = validate_advisories(advisories_doc) if advisories_doc is not None else []
     assets, findings, evidence_records, evidence_payloads, components_out = [], [], [], [], []
     for index, component in enumerate(components):
-        locator = f'{component["ecosystem"]}:{component["name"]}@{component["version"]}'
+        locator = component["purl"] or f'{component["ecosystem"]}:{component["name"]}@{component["version"]}'
         asset_id = asset_id_for_locator(locator)
         asset = {"schema_version": "1.0", "asset_id": asset_id,
                  "asset_type": "software_component",
