@@ -12,7 +12,7 @@ Build modular, independently testable security tools that produce reproducible, 
 - Shared Infrastructure: schemas, SDKs, evidence, assets, policy, events and audit.
 - Integrated Platform: correlate findings, assets, evidence, incidents and remediation.
 
-## Implemented prototypes
+## Tools and prototypes
 - **SurfaceScout** — explicit-scope hostname validation and DNS observations, with offline scope-validation mode.
 - **VulnProof** — offline package/advisory exact-version matching.
 - **ExposureGraph** — explainable exposure prioritization.
@@ -32,6 +32,8 @@ See:
 - [Schema governance](schemas/README.md)
 - [Core Security SDK](core-security-sdk/README.md)
 - [Tool catalogue](docs/tools/catalogue.md)
+- [Architecture overview](docs/architecture/overview.md)
+- [Repository separation and migration plan](docs/architecture/repository-migration-plan.md)
 - [Vulnerability hunting prototypes](prototypes/vulnerability-hunting/README.md)
 - [SupplyChainHunter](prototypes/supply-chain-hunter/README.md)
 
@@ -44,4 +46,9 @@ Active Red Team testing requires explicit authorization, target scope, exclusion
 The [internal adversarial review](docs/security/internal-adversarial-review-2026-12-12.md) records remaining risks and release blockers. It is not an independent third-party security audit; [Issue #7](https://github.com/abeezfaulad/Cybersecurity-Research-Engineering/issues/7) tracks that required review. Do not treat any prototype as production-ready.
 
 ## Repository model
-This repository coordinates architecture, shared foundations, prototypes, standards, governance and roadmap. Mature tools may move to independent repositories only after specification, security review, compatibility evidence and separate release gates. S.I.G.I.L and unrelated research projects are outside this repository.
+
+This repository is the public **ecosystem hub**: it owns the architecture, catalogue, roadmap, governance, cross-project integration guidance and migration record. Each tool and shared component is intended to have its own independently versioned public repository under [abeezfaulad](https://github.com/abeezfaulad).
+
+The target repositories, dependency boundaries, extraction rules, security gates and phased migration sequence are documented in the [repository migration plan](docs/architecture/repository-migration-plan.md).
+
+During migration, source remains here as the current reference implementation. No prototype source is considered moved until its independent repository has been created, its history/source parity verified, its own CI and security policy established, and the umbrella links updated. S.I.G.I.L and unrelated research projects remain outside this ecosystem.
