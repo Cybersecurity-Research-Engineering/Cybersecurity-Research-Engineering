@@ -246,7 +246,7 @@ def analyze(doc: Any, advisories_doc: Any = None, *, now: datetime | None = None
         if edge["from"] not in known_refs or edge["to"] not in known_refs:
             raise ValueError("dependency relationship references an unknown component")
     advisories = validate_advisories(advisories_doc) if advisories_doc is not None else []
-    assets, findings, evidence_records, components_out = [], [], [], []
+    assets, findings, evidence_records, evidence_payloads, components_out = [], [], [], [], []
     for index, component in enumerate(components):
         locator = f'{component["ecosystem"]}:{component["name"]}@{component["version"]}'
         asset_id = asset_id_for_locator(locator)
@@ -257,14 +257,16 @@ def analyze(doc: Any, advisories_doc: Any = None, *, now: datetime | None = None
                  "labels": [component["ecosystem"]]}
         validate_asset(asset)
         assets.append(asset)
-        components_out.append({**component, "asset_id": asset_id})
-        content = canonical_json(component)
+        component_output = {**component, "asset_id": asset_id}
+        components_out.append(component_output)
+        content = canonical_json(component_output)
         evidence_id = "evidence:sbom:" + hashlib.sha256((asset_id + hashlib.sha256(content).hexdigest()).encode()).hexdigest()[:20]
         evidence = create_evidence(
             evidence_id=evidence_id, media_type="application/json", content=content,
             collected_at=observed_at, collector=TOOL_NAME, source_asset_id=asset_id,
             storage_ref=f"report://components/{index}", redacted=False)
         evidence_records.append(evidence)
+        evidence_payloads.append({"evidence_id": evidence_id, "content": content.decode("utf-8")})
 
         def add_finding(suffix: str, title: str, category: str, severity: str,
                         confidence: str, description: str, remediation: str) -> None:
@@ -305,7 +307,8 @@ def analyze(doc: Any, advisories_doc: Any = None, *, now: datetime | None = None
         "sbom_formats": formats, "summary": {"component_count": len(components),
         "dependency_edge_count": len(edges), "finding_count": len(findings)},
         "assets": assets, "components": components_out, "findings": findings,
-        "evidence": evidence_records, "dependency_edges": edges,
+        "evidence": evidence_records, "evidence_payloads": evidence_payloads,
+        "dependency_edges": edges,
         "limitations": [
             "Offline analysis only; no registry, repository or vulnerability database lookup.",
             "Advisory matching uses exact purl and exact version strings only; version ranges, distro backports and aliases are not resolved.",
