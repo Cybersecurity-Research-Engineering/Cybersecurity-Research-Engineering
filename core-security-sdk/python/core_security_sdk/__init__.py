@@ -318,7 +318,10 @@ def create_audit_event(*, event_id: str, actor: str, action: str, target: str,
 def verify_audit_chain(events: Iterable[dict[str, Any]]) -> bool:
     previous: str | None = None
     for event in events:
-        validate_audit_event(event)
+        try:
+            validate_audit_event(event)
+        except ContractError:
+            return False
         if event.get("previous_hash") != previous:
             return False
         supplied_hash = event.get("event_hash")
