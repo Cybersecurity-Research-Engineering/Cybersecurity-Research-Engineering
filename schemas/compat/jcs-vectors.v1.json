@@ -1,0 +1,69 @@
+{
+  "format": "cybersecurity-research-engineering.jcs-vectors.v1",
+  "canonicalization": "RFC8785",
+  "description": "Project-owned baseline vectors. Negative cases must be rejected by strict parsing before canonicalization.",
+  "positive": [
+    {
+      "id": "object-key-order-ascii",
+      "input": "{\"b\":2,\"a\":1}",
+      "canonical": "{\"a\":1,\"b\":2}"
+    },
+    {
+      "id": "array-order-preserved",
+      "input": "[3,1,2]",
+      "canonical": "[3,1,2]"
+    },
+    {
+      "id": "string-escaping-and-unicode",
+      "input": "{\"line\":\"a\\nb\",\"text\":\"café\"}",
+      "canonical": "{\"line\":\"a\\nb\",\"text\":\"café\"}"
+    },
+    {
+      "id": "number-serialization",
+      "input": "[333333333.33333329,4.50,2e-3,1e-6,1e-7,1e+30]",
+      "canonical": "[333333333.3333333,4.5,0.002,0.000001,1e-7,1e+30]"
+    },
+    {
+      "id": "utf16-ordering-astral-before-bmp-private-use",
+      "input": "{\"\\uE000\":1,\"\\uD800\\uDC00\":2}",
+      "canonical": "{\"𐀀\":2,\"\":1}"
+    },
+    {
+      "id": "no-unicode-normalization",
+      "input": "{\"nfc\":\"é\",\"nfd\":\"é\"}",
+      "canonical": "{\"nfc\":\"é\",\"nfd\":\"é\"}"
+    }
+  ],
+  "negative": [
+    {
+      "id": "duplicate-top-level-key",
+      "input": "{\"x\":1,\"x\":2}",
+      "reason": "Duplicate object member names are forbidden."
+    },
+    {
+      "id": "duplicate-nested-key",
+      "input": "{\"outer\":{\"x\":1,\"x\":2}}",
+      "reason": "Duplicate object member names are forbidden at every depth."
+    },
+    {
+      "id": "nan",
+      "input": "{\"n\":NaN}",
+      "reason": "NaN is not a JSON number."
+    },
+    {
+      "id": "positive-infinity",
+      "input": "{\"n\":Infinity}",
+      "reason": "Infinity is not a JSON number."
+    },
+    {
+      "id": "negative-infinity",
+      "input": "{\"n\":-Infinity}",
+      "reason": "Infinity is not a JSON number."
+    },
+    {
+      "id": "lone-surrogate",
+      "input": "{\"s\":\"\\uD800\"}",
+      "reason": "Invalid Unicode data is not accepted for JCS/I-JSON processing."
+    }
+  ]
+}
