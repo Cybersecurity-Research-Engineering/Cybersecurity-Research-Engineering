@@ -1,0 +1,12 @@
+{
+  "advisories": [
+    {
+      "id": "ADV-2026-0001",
+      "purl": "pkg:pypi/demo@1.2.3",
+      "affected_versions": [
+        "1.2.3"
+      ],
+      "severity": "high"
+    }
+  ]
+}
