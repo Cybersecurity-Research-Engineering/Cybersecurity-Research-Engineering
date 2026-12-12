@@ -40,6 +40,12 @@ def _identifier(value: Any, field: str) -> str:
     return value
 
 
+def _reject_unknown(record: dict, allowed: set[str], field: str) -> None:
+    unknown = set(record) - allowed
+    if unknown:
+        raise ContractError(field + " contains unsupported fields: " + ", ".join(sorted(unknown)))
+
+
 def _text(value: Any, field: str, limit: int = 4096) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > limit:
         raise ContractError(f"{field} must be non-empty text of at most {limit} characters")
@@ -101,6 +107,7 @@ def strict_json_loads(raw: str | bytes, *, max_bytes: int = MAX_RECORD_BYTES) ->
 def validate_asset(record: Any) -> dict[str, Any]:
     if not isinstance(record, dict):
         raise ContractError("asset must be an object")
+    _reject_unknown(record, {"schema_version", "asset_id", "asset_type", "locator", "observed_at", "source", "labels"}, "asset")
     required = {"schema_version", "asset_id", "asset_type", "locator", "observed_at", "source"}
     if not required.issubset(record):
         raise ContractError(f"asset missing fields: {', '.join(sorted(required - set(record)))}")
@@ -120,6 +127,7 @@ def validate_asset(record: Any) -> dict[str, Any]:
 def validate_finding(record: Any) -> dict[str, Any]:
     if not isinstance(record, dict):
         raise ContractError("finding must be an object")
+    _reject_unknown(record, {"schema_version", "finding_id", "source_tool", "asset_id", "observed_at", "title", "category", "severity", "confidence", "status", "evidence", "description", "remediation"}, "finding")
     required = {"schema_version", "finding_id", "source_tool", "asset_id", "observed_at",
                 "title", "category", "severity", "confidence", "status", "evidence"}
     if not required.issubset(record):
@@ -185,6 +193,7 @@ def validate_authorization_scope(record: Any, *, now: datetime | None = None) ->
     """Validate an explicit scope document. This does not itself authorize execution."""
     if not isinstance(record, dict):
         raise ContractError("authorization scope must be an object")
+    _reject_unknown(record, {"schema_version", "engagement_id", "authorized", "approval_ref", "not_before", "expires_at", "allowed_targets", "excluded_targets", "permitted_tests", "max_requests_per_second", "max_concurrency"}, "authorization scope")
     required = {"schema_version", "engagement_id", "authorized", "approval_ref", "not_before",
                 "expires_at", "allowed_targets", "excluded_targets", "permitted_tests",
                 "max_requests_per_second", "max_concurrency"}
@@ -217,6 +226,64 @@ def validate_authorization_scope(record: Any, *, now: datetime | None = None) ->
     return record
 
 
+def validate_evidence(record: Any) -> dict[str, Any]:
+    if not isinstance(record, dict):
+        raise ContractError("evidence must be an object")
+    _reject_unknown(record, {"schema_version", "evidence_id", "media_type", "sha256",
+        "collected_at", "collector", "source_asset_id", "storage_ref", "redacted", "size_bytes"}, "evidence")
+    required = {"schema_version", "evidence_id", "media_type", "sha256", "collected_at",
+        "collector", "source_asset_id", "storage_ref", "redacted", "size_bytes"}
+    if not required.issubset(record):
+        raise ContractError("evidence missing required fields")
+    if record["schema_version"] != "1.0":
+        raise ContractError("unsupported evidence schema_version")
+    _identifier(record["evidence_id"], "evidence_id")
+    _identifier(record["source_asset_id"], "source_asset_id")
+    _text(record["media_type"], "media_type", 128)
+    _text(record["collector"], "collector", 128)
+    _text(record["storage_ref"], "storage_ref", 2048)
+    if not isinstance(record["sha256"], str) or not _SHA256.fullmatch(record["sha256"]):
+        raise ContractError("evidence sha256 must be a lowercase SHA-256 digest")
+    _utc_datetime(record["collected_at"], "collected_at")
+    if not isinstance(record["redacted"], bool):
+        raise ContractError("evidence redacted must be a boolean")
+    size = record["size_bytes"]
+    if isinstance(size, bool) or not isinstance(size, int) or not 0 <= size <= MAX_RECORD_BYTES:
+        raise ContractError("evidence size_bytes is outside the allowed range")
+    canonical_json(record)
+    return record
+
+
+def validate_audit_event(record: Any) -> dict[str, Any]:
+    if not isinstance(record, dict):
+        raise ContractError("audit event must be an object")
+    _reject_unknown(record, {"schema_version", "event_id", "actor", "action", "target",
+        "occurred_at", "outcome", "previous_hash", "details", "event_hash"}, "audit event")
+    required = {"schema_version", "event_id", "actor", "action", "target", "occurred_at",
+        "outcome", "previous_hash", "details", "event_hash"}
+    if not required.issubset(record):
+        raise ContractError("audit event missing required fields")
+    if record["schema_version"] != "1.0":
+        raise ContractError("unsupported audit event schema_version")
+    _identifier(record["event_id"], "event_id")
+    for field, limit in (("actor", 256), ("action", 256), ("target", 2048), ("outcome", 128)):
+        _text(record[field], field, limit)
+    _utc_datetime(record["occurred_at"], "occurred_at")
+    previous = record["previous_hash"]
+    if previous is not None and (not isinstance(previous, str) or not _SHA256.fullmatch(previous)):
+        raise ContractError("previous_hash must be null or a lowercase SHA-256 digest")
+    if not isinstance(record["details"], dict):
+        raise ContractError("audit details must be an object")
+    event_hash = record["event_hash"]
+    if not isinstance(event_hash, str) or not _SHA256.fullmatch(event_hash):
+        raise ContractError("event_hash must be a lowercase SHA-256 digest")
+    body = {key: value for key, value in record.items() if key != "event_hash"}
+    if hashlib.sha256(canonical_json(body)).hexdigest() != event_hash:
+        raise ContractError("audit event hash does not match event content")
+    canonical_json(record)
+    return record
+
+
 def create_audit_event(*, event_id: str, actor: str, action: str, target: str,
                        occurred_at: str, outcome: str, previous_hash: str | None = None,
                        details: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -233,7 +300,7 @@ def create_audit_event(*, event_id: str, actor: str, action: str, target: str,
         "details": details or {},
     }
     body["event_hash"] = hashlib.sha256(canonical_json(body)).hexdigest()
-    return body
+    return validate_audit_event(body)
 
 
 def verify_audit_chain(events: Iterable[dict[str, Any]]) -> bool:
