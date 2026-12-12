@@ -26,7 +26,7 @@ Build modular, independently testable security tools that produce reproducible, 
 All tools remain prototypes. The SBOM and advisory checks are static signals, not proof of compromise, exploitability, package provenance or license compliance.
 
 ## Common contracts and compatibility
-The schemas in `schemas/v1` are the language-neutral interchange definition. Python `jsonschema` and Node.js Ajv validate the same valid/invalid fixture corpus in CI. Tool adapters can emit shared Asset/Finding/Evidence records; SupplyChainHunter emits them by default, while existing prototypes expose them with `--contracts`.
+The schemas in `schemas/v1` are the language-neutral interchange definition. Python `jsonschema` and Node.js Ajv validate the same valid/invalid fixture corpus and generated reports in CI. The latest verified run checked 2,504 shared-contract records across nine reports in both runtimes. Tool adapters can emit shared Asset/Finding/Evidence records; SupplyChainHunter emits them by default, while existing prototypes expose them with `--contracts`.
 
 See:
 - [Schema governance](schemas/README.md)
@@ -41,7 +41,7 @@ Initial distribution targets are Ubuntu LTS, Debian stable, Fedora and Arch Linu
 ## Security and release posture
 Active Red Team testing requires explicit authorization, target scope, exclusions, rate limits, redirect/IP boundary enforcement and auditability. No stealth, persistence, credential theft or uncontrolled exploitation. Blue Team collection is read-only by default. Malware analysis must be isolated.
 
-The current internal adversarial review is not an independent third-party security audit. External review remains a release blocker. Do not treat any prototype as production-ready.
+The [internal adversarial review](docs/security/internal-adversarial-review-2026-12-12.md) records remaining risks and release blockers. It is not an independent third-party security audit; [Issue #7](https://github.com/abeezfaulad/Cybersecurity-Research-Engineering/issues/7) tracks that required review. Do not treat any prototype as production-ready.
 
 ## Repository model
 This repository coordinates architecture, shared foundations, prototypes, standards, governance and roadmap. Mature tools may move to independent repositories only after specification, security review, compatibility evidence and separate release gates. S.I.G.I.L and unrelated research projects are outside this repository.
