@@ -1,5 +1,9 @@
+import sys
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from supply_chain_hunter import analyze, normalize_sbom, validate_advisories
 
