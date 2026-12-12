@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const crypto = require("node:crypto");
 const path = require("node:path");
 const Ajv2020 = require("ajv/dist/2020");
 const addFormats = require("ajv-formats");
@@ -47,6 +48,20 @@ for (const reportPath of reportPaths) {
     continue;
   }
   for (const bundle of bundles) {
+    const payloads = new Map((bundle.evidence_payloads || []).map((item) => [item.evidence_id, item.content]));
+    for (const evidence of bundle.evidence || []) {
+      const payload = payloads.get(evidence.evidence_id);
+      if (typeof payload !== "string") {
+        console.error("Missing evidence payload:", reportPath, evidence.evidence_id);
+        failures++;
+        continue;
+      }
+      const digest = crypto.createHash("sha256").update(Buffer.from(payload, "utf8")).digest("hex");
+      if (digest !== evidence.sha256 || Buffer.byteLength(payload, "utf8") !== evidence.size_bytes) {
+        console.error("Evidence digest mismatch:", reportPath, evidence.evidence_id);
+        failures++;
+      }
+    }
     for (const [field, schemaFile] of Object.entries(schemaByField)) {
       const validate = validatorsByFile[schemaFile];
       for (const [index, record] of bundle[field].entries()) {
