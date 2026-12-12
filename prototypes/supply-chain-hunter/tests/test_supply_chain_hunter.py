@@ -63,7 +63,7 @@ class SupplyChainHunterTests(unittest.TestCase):
         report = analyze(self.cdx(), now=NOW)
         titles = {f["title"] for f in report["findings"]}
         self.assertIn("Component has no package URL", titles)
-        self.assertIn("Component has no cryptographic hash", titles)
+        self.assertIn("Component has no supported strong cryptographic hash", titles)
         self.assertIn("Component has no declared license", titles)
 
     def test_exact_local_advisory_match_only(self):
