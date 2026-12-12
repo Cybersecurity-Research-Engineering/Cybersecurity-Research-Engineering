@@ -131,9 +131,9 @@ def validate_finding(record: Any) -> dict[str, Any]:
     for field, limit in (("source_tool", 128), ("title", 256), ("category", 128), ("status", 64)):
         _text(record[field], field, limit)
     _utc_datetime(record["observed_at"], "observed_at")
-    if record["severity"] not in _SEVERITIES:
+    if not isinstance(record["severity"], str) or record["severity"] not in _SEVERITIES:
         raise ContractError("severity is not a supported value")
-    if record["confidence"] not in {"low", "medium", "high", "unknown"}:
+    if not isinstance(record["confidence"], str) or record["confidence"] not in {"low", "medium", "high", "unknown"}:
         raise ContractError("confidence must be low, medium, high, or unknown")
     if not isinstance(record["evidence"], list):
         raise ContractError("evidence must be a list of evidence identifiers")
@@ -209,8 +209,6 @@ def validate_authorization_scope(record: Any, *, now: datetime | None = None) ->
     allowed = _string_list(record["allowed_targets"], "allowed_targets", nonempty=True)
     excluded = _string_list(record["excluded_targets"], "excluded_targets")
     _string_list(record["permitted_tests"], "permitted_tests", nonempty=True)
-    if set(allowed) & set(excluded):
-        raise ContractError("a target cannot be both allowed and excluded")
     for field in ("max_requests_per_second", "max_concurrency"):
         value = record[field]
         if isinstance(value, bool) or not isinstance(value, int) or value < 1 or value > 100:
