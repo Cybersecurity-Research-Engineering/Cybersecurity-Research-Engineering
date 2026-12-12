@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from core_security_sdk import verify_evidence, asset_id_for_locator
 from supply_chain_hunter import analyze, normalize_sbom, validate_advisories
 
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
@@ -32,6 +33,10 @@ class SupplyChainHunterTests(unittest.TestCase):
         self.assertEqual(report["assets"][0]["schema_version"], "1.0")
         self.assertTrue(all(f["source_tool"] == "SupplyChainHunter" for f in report["findings"]))
         self.assertEqual(len(report["evidence"]), 2)
+        self.assertEqual(len(report["evidence_payloads"]), 2)
+        for metadata, payload in zip(report["evidence"], report["evidence_payloads"]):
+            self.assertTrue(verify_evidence(metadata, payload["content"].encode("utf-8")))
+        self.assertEqual(report["assets"][0]["asset_id"], asset_id_for_locator("pypi:demo@1.2.3"))
 
 
     def test_nested_cyclonedx_components_are_included(self):
