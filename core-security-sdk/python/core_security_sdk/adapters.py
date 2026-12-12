@@ -28,7 +28,7 @@ def bundle_from_observations(source_tool: str, observations: Iterable[dict[str, 
         raise ValueError("source_tool must be non-empty text up to 128 characters")
     timestamp = observed_at or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     assets_by_id: dict[str, dict] = {}
-    findings, evidence_records = [], []
+    findings, evidence_records, evidence_payloads = [], [], []
     for index, observation in enumerate(observations):
         if not isinstance(observation, dict):
             raise ValueError(f"observation {index} must be an object")
@@ -50,8 +50,9 @@ def bundle_from_observations(source_tool: str, observations: Iterable[dict[str, 
         evidence = create_evidence(
             evidence_id=evidence_id, media_type="application/json", content=payload,
             collected_at=timestamp, collector=source_tool, source_asset_id=asset_id,
-            storage_ref=f"report://{source_tool}/{index}", redacted=False)
+            storage_ref=f"report://evidence/{evidence_id}", redacted=False)
         evidence_records.append(evidence)
+        evidence_payloads.append({"evidence_id": evidence_id, "content": payload.decode("utf-8")})
         title = observation.get("title")
         if title is None:
             continue
@@ -77,4 +78,4 @@ def bundle_from_observations(source_tool: str, observations: Iterable[dict[str, 
         validate_finding(finding)
         findings.append(finding)
     return {"assets": list(assets_by_id.values()), "findings": findings,
-            "evidence": evidence_records}
+            "evidence": evidence_records, "evidence_payloads": evidence_payloads}
