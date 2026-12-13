@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from datetime import datetime, timezone
 from typing import Any, Iterable
@@ -81,13 +82,32 @@ def canonical_json(value: Any) -> bytes:
     return encoded
 
 
+def _validate_json_value(value: Any) -> None:
+    """Reject values Python's JSON decoder accepts but UTF-8/JCS consumers cannot use."""
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8", errors="strict")
+        except UnicodeEncodeError as exc:
+            raise ContractError("JSON contains invalid Unicode") from exc
+    elif isinstance(value, float):
+        if not math.isfinite(value):
+            raise ContractError("non-finite JSON number is not allowed")
+    elif isinstance(value, list):
+        for item in value:
+            _validate_json_value(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _validate_json_value(key)
+            _validate_json_value(item)
+
+
 def strict_json_loads(raw: str | bytes, *, max_bytes: int = MAX_RECORD_BYTES) -> Any:
-    """Parse bounded JSON while rejecting duplicate object keys and non-finite numbers."""
+    """Parse bounded UTF-8 JSON and reject ambiguous or non-interoperable values."""
     if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
         raise ContractError("max_bytes must be a positive integer")
     if isinstance(raw, str):
         try:
-            data = raw.encode("utf-8")
+            data = raw.encode("utf-8", errors="strict")
         except UnicodeEncodeError as exc:
             raise ContractError("JSON text contains invalid Unicode") from exc
     elif isinstance(raw, bytes):
@@ -109,10 +129,15 @@ def strict_json_loads(raw: str | bytes, *, max_bytes: int = MAX_RECORD_BYTES) ->
         raise ContractError(f"non-finite JSON number is not allowed: {value}")
 
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=pairs,
-                          parse_constant=reject_constant)
-    except (UnicodeError, json.JSONDecodeError) as exc:
-        raise ContractError("invalid UTF-8 JSON document") from exc
+        parsed = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=pairs,
+            parse_constant=reject_constant,
+        )
+        _validate_json_value(parsed)
+        return parsed
+    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise ContractError("invalid or excessively nested UTF-8 JSON document") from exc
 
 
 def validate_asset(record: Any) -> dict[str, Any]:
