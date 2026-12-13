@@ -35,6 +35,17 @@ function parseStrictJson(source) {
       if (code === 0x5c) {
         index++;
         if (index >= source.length) throw new SyntaxError("unterminated escape");
+        const escaped = source[index];
+        if (escaped === "u") {
+          const hex = source.slice(index + 1, index + 5);
+          if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new SyntaxError("invalid Unicode escape");
+          index += 5;
+        } else if ('"\\/bfnrt'.includes(escaped)) {
+          index++;
+        } else {
+          throw new SyntaxError("invalid JSON escape");
+        }
+        continue;
       }
       index++;
     }
@@ -119,6 +130,12 @@ function parseStrictJson(source) {
     }
   }
   rejectSurrogates(parsed);
+  function rejectNonFinite(item) {
+    if (typeof item === "number" && !Number.isFinite(item)) throw new SyntaxError("non-finite JSON number");
+    if (Array.isArray(item)) item.forEach(rejectNonFinite);
+    else if (item && typeof item === "object") Object.values(item).forEach(rejectNonFinite);
+  }
+  rejectNonFinite(parsed);
   return parsed;
 }
 function readUtf8(pathname) {
