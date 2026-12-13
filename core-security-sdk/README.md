@@ -18,7 +18,7 @@ Python reference implementation for the ecosystem's shared contracts. The base v
 - The legacy Python audit-event hash continues to use deterministic Python JSON serialization and is not a cross-language standard. The separate opt-in `core_security_sdk.jcs` API provides RFC 8785 canonical bytes and SHA-256 hashing when the pinned optional `jcs==0.3.0` dependency is installed. It does not silently migrate or verify legacy event hashes.
 - Runtime validators and JSON Schema fixtures are tested separately; schema compatibility tests currently use Python jsonschema and Node.js Ajv. More language implementations and generated-record conformance tests remain required.
 - Never pass secrets, raw credentials, session cookies or unredacted personal data to evidence adapters.
-- Python 3.11+, standard library only. Prototype; not a stable release or independently security-reviewed SDK.
+- Python 3.11+. The base SDK is standard-library-only; the opt-in RFC 8785 module requires the separately pinned `jcs` package. Prototype; not a stable release or independently security-reviewed SDK.
 
 ## Opt-in RFC 8785 canonicalization
 
