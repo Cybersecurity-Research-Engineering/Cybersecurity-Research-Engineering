@@ -5,7 +5,13 @@ const Ajv2020 = require("ajv/dist/2020");
 const addFormats = require("ajv-formats");
 
 async function main() {
-const canonicalize = (await import("canonicalize")).default;
+const canonicalizeModule = await import("canonicalize");
+const canonicalize = typeof canonicalizeModule.default === "function"
+  ? canonicalizeModule.default
+  : canonicalizeModule.default?.default || canonicalizeModule.canonicalize;
+if (typeof canonicalize !== "function") {
+  throw new TypeError("canonicalize package did not expose a canonicalization function");
+}
 const root = path.resolve(__dirname, "../..");
 const schemaDir = path.join(root, "v1");
 const validDir = path.join(root, "fixtures", "valid");
