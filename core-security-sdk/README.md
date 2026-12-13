@@ -1,6 +1,6 @@
 # Core Security SDK — prototype 0.1.0
 
-Dependency-free Python reference implementation for the ecosystem's shared contracts.
+Python reference implementation for the ecosystem's shared contracts. The base validators remain standard-library-only; RFC 8785 support is an explicit optional dependency.
 
 ## Capabilities
 - Bounded strict JSON parsing; duplicate object keys and non-finite numbers are rejected.
@@ -19,6 +19,16 @@ Dependency-free Python reference implementation for the ecosystem's shared contr
 - Runtime validators and JSON Schema fixtures are tested separately; schema compatibility tests currently use Python jsonschema and Node.js Ajv. More language implementations and generated-record conformance tests remain required.
 - Never pass secrets, raw credentials, session cookies or unredacted personal data to evidence adapters.
 - Python 3.11+, standard library only. Prototype; not a stable release or independently security-reviewed SDK.
+
+## Opt-in RFC 8785 canonicalization
+
+Install the pinned optional implementation:
+
+```bash
+python -m pip install -r ../schemas/compat/jcs/requirements.txt
+```
+
+Then call `core_security_sdk.jcs.canonicalize_jcs(raw_json)` for canonical UTF-8 bytes or `sha256_jcs(raw_json)` for a SHA-256 digest. The API parses strict UTF-8 JSON, rejects duplicate members and non-I-JSON numeric inputs, and does not change legacy audit-event hashes. The Node.js conformance harness uses `canonicalize==5.1.0` and requires Node.js 22 or newer.
 
 ## Tests
 ```bash
