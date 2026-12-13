@@ -3,7 +3,7 @@
 Dependency-free Python reference implementation for the ecosystem's shared contracts.
 
 ## Capabilities
-- Bounded strict JSON parsing; duplicate object keys and non-finite numbers are rejected.
+- Bounded strict UTF-8 JSON parsing; duplicate object keys, invalid UTF-8, lone Unicode surrogates, non-finite numeric values and excessive nesting are rejected.
 - Asset, Finding, Evidence Metadata, Authorization Scope and Audit Event runtime validators.
 - Stable cross-tool Asset ID derivation from the exact normalized locator.
 - Evidence SHA-256 integrity records and verification.
