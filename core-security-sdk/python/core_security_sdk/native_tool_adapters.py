@@ -91,7 +91,7 @@ def observations_from_vuln_proof(value: Any) -> list[dict[str, Any]]:
         limitations = _array(item.get("limitations"), f"report.results[{index}].limitations")
         if any(not isinstance(value, str) or not value for value in limitations):
             raise NativeReportError(f"report.results[{index}].limitations must contain non-empty strings")
-        observations.append({}
+        observations.append({
             "locator": f"asset-id:{asset_id}",
             "asset_type": "asset",
             "title": f"Potential advisory match: {advisory}",
