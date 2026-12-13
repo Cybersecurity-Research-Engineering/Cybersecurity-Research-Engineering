@@ -116,6 +116,42 @@ class NativeToolAdapterTests(unittest.TestCase):
                 "network_activity": False, "assets": [],
             })
 
+    def test_surface_scout_rejects_inconsistent_scope_decision(self):
+        with self.assertRaises(NativeReportError):
+            observations_from_surface_scout({
+                "schema_version": "1.0", "mode": "offline_inventory_only",
+                "network_activity": False,
+                "assets": [{
+                    "host": "outside.example.test", "in_scope": True,
+                    "decision": "not_explicitly_allowed", "source": "inventory.csv",
+                }],
+            })
+
+    def test_patch_verify_rejects_false_match_claim(self):
+        with self.assertRaises(NativeReportError):
+            observations_from_patch_verify({
+                "schema_version": "1.0", "mode": "offline_inventory_verification",
+                "system_mutation": False,
+                "results": [{
+                    "name": "openssl", "ecosystem": "deb", "expected_version": "3.0.1",
+                    "observed_versions": ["3.0.0"], "status": "matches_expected",
+                    "comparison": "exact_string", "limitations": [],
+                }],
+            })
+
+    def test_ghost_path_rejects_path_that_does_not_end_at_target(self):
+        with self.assertRaises(NativeReportError):
+            observations_from_ghost_path({
+                "schema_version": "1.0", "mode": "offline_explicit_relationships_only",
+                "network_activity": False, "start": "user:alice", "targets": ["host:prod"],
+                "truncated": False,
+                "candidate_paths": [{
+                    "nodes": ["user:alice", "group:ops"],
+                    "edges": [{"from": "user:alice", "to": "group:ops", "permission": "member"}],
+                    "evidence_complete": False,
+                }],
+            })
+
 
 if __name__ == "__main__":
     unittest.main()
