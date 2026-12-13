@@ -1,0 +1,40 @@
+name: Feature request
+description: Propose a capability or improvement.
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component or workstream
+      placeholder: SurfaceScout / VulnProof / ExposureGraph / PatchVerify / shared foundation
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Who experiences this problem and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe observable behaviour, not only an implementation preference.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Security and safety considerations
+      description: Authorization, scope, privilege, data handling, abuse cases, and safe defaults.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: State testable outcomes and failure conditions.
+    validations:
+      required: true
