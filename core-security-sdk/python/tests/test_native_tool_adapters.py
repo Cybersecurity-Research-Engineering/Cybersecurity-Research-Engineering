@@ -33,6 +33,7 @@ class NativeToolAdapterTests(unittest.TestCase):
                 "asset_id": "asset-123", "package": "openssl", "version": "3.0.0",
                 "ecosystem": "deb", "advisory_id": "ADV-1", "status": "potential_match",
                 "confidence": "limited_exact_version",
+                "evidence": {"match": "exact_version_string"},
                 "limitations": ["No vendor-backport evaluation."],
             }],
         }
