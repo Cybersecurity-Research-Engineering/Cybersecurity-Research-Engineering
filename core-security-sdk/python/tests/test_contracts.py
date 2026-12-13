@@ -117,13 +117,13 @@ class ContractTests(unittest.TestCase):
             strict_json_loads('{"n":1e400}')
 
     def test_strict_json_rejects_lone_surrogates_in_values_and_keys(self):
-        for raw in ('"\\ud800"', '{"\\ud800":1}'):
+        for raw in (r'"\ud800"', r'{"\ud800":1}'):
             with self.subTest(raw=raw), self.assertRaisesRegex(ContractError, "invalid Unicode"):
                 strict_json_loads(raw)
 
     def test_strict_json_rejects_invalid_utf8_bytes(self):
         with self.assertRaises(ContractError):
-            strict_json_loads(b'{"value":"\\xff"}')
+            strict_json_loads(b'{"value":"\xff"}')
 
     def test_strict_json_rejects_excessive_nesting(self):
         raw = "[" * 2000 + "0" + "]" * 2000
