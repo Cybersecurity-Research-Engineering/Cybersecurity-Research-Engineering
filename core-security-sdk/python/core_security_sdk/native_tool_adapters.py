@@ -52,6 +52,10 @@ def observations_from_surface_scout(value: Any) -> list[dict[str, Any]]:
         if not isinstance(in_scope, bool):
             raise NativeReportError(f"report.assets[{index}].in_scope must be boolean")
         decision = _text(item.get("decision"), f"report.assets[{index}].decision")
+        if decision not in {"allow_exact_match", "deny_exact_match", "not_explicitly_allowed"}:
+            raise NativeReportError(f"report.assets[{index}].decision is invalid")
+        if in_scope != (decision == "allow_exact_match"):
+            raise NativeReportError(f"report.assets[{index}] has inconsistent scope decision")
         source = _text(item.get("source"), f"report.assets[{index}].source", allow_empty=True)
         observations.append({
             "locator": f"host:{host}",
@@ -79,8 +83,15 @@ def observations_from_vuln_proof(value: Any) -> list[dict[str, Any]]:
         advisory = _text(item.get("advisory_id"), f"report.results[{index}].advisory_id")
         if item.get("status") != "potential_match":
             raise NativeReportError("VulnProof adapter only accepts potential_match results")
+        if item.get("confidence") != "limited_exact_version":
+            raise NativeReportError(f"report.results[{index}].confidence is invalid")
+        evidence = _object(item.get("evidence"), f"report.results[{index}].evidence")
+        if evidence.get("match") != "exact_version_string":
+            raise NativeReportError(f"report.results[{index}] lacks exact-version match evidence")
         limitations = _array(item.get("limitations"), f"report.results[{index}].limitations")
-        observations.append({
+        if any(not isinstance(value, str) or not value for value in limitations):
+            raise NativeReportError(f"report.results[{index}].limitations must contain non-empty strings")
+        observations.append({}
             "locator": f"asset-id:{asset_id}",
             "asset_type": "asset",
             "title": f"Potential advisory match: {advisory}",
@@ -137,6 +148,8 @@ def observations_from_exposure_graph(value: Any) -> list[dict[str, Any]]:
         source = _text(edge.get("from"), f"report.edges[{index}].from")
         target = _text(edge.get("to"), f"report.edges[{index}].to")
         relation = _text(edge.get("relation"), f"report.edges[{index}].relation")
+        if relation != "has_finding":
+            raise NativeReportError(f"edge {index} has unsupported relationship")
         if source not in assets or target not in findings:
             raise NativeReportError(f"edge {index} must link a known asset node to a known finding node")
         if (source, target, relation) in seen_edges:
@@ -179,6 +192,14 @@ def observations_from_patch_verify(value: Any) -> list[dict[str, Any]]:
         observed = _array(item.get("observed_versions"), f"report.results[{index}].observed_versions")
         if any(not isinstance(version, str) or not version for version in observed):
             raise NativeReportError(f"report.results[{index}].observed_versions must contain non-empty strings")
+        if item.get("comparison") != "exact_string":
+            raise NativeReportError(f"report.results[{index}].comparison must be exact_string")
+        if status == "matches_expected" and expected not in observed:
+            raise NativeReportError(f"report.results[{index}] claims a match without the expected version")
+        if status == "differs_from_expected" and (not observed or expected in observed):
+            raise NativeReportError(f"report.results[{index}] has inconsistent differs_from_expected status")
+        if status == "inconclusive" and observed:
+            raise NativeReportError(f"report.results[{index}] has observed versions but is inconclusive")
         severity = {"matches_expected": "info", "differs_from_expected": "medium", "inconclusive": "unknown"}[status]
         observations.append({
             "locator": f"package:{ecosystem}/{name}",
@@ -218,16 +239,24 @@ def observations_from_ghost_path(value: Any) -> list[dict[str, Any]]:
             raise NativeReportError(f"candidate_paths[{index}] has an invalid node path")
         if len(edges) != len(nodes) - 1:
             raise NativeReportError(f"candidate_paths[{index}] edge count does not match node path")
+        if nodes[-1] not in targets:
+            raise NativeReportError(f"candidate_paths[{index}] does not terminate at a requested target")
         edge_labels = []
         for edge_index, raw_edge in enumerate(edges):
             edge = _object(raw_edge, f"candidate_paths[{index}].edges[{edge_index}]")
             if edge.get("from") != nodes[edge_index] or edge.get("to") != nodes[edge_index + 1]:
                 raise NativeReportError(f"candidate_paths[{index}] edge sequence does not match node path")
             permission = _text(edge.get("permission"), f"candidate_paths[{index}].edges[{edge_index}].permission")
+            evidence_ref = edge.get("evidence_ref")
+            if evidence_ref is not None:
+                _text(evidence_ref, f"candidate_paths[{index}].edges[{edge_index}].evidence_ref")
             edge_labels.append(f"{nodes[edge_index]} -[{permission}]-> {nodes[edge_index + 1]}")
         complete = path.get("evidence_complete")
         if not isinstance(complete, bool):
             raise NativeReportError(f"candidate_paths[{index}].evidence_complete must be boolean")
+        expected_complete = all(edge.get("evidence_ref") for edge in edges)
+        if complete != expected_complete:
+            raise NativeReportError(f"candidate_paths[{index}] evidence_complete flag is inconsistent")
         observations.append({
             "locator": f"identity:{start}",
             "asset_type": "identity",
