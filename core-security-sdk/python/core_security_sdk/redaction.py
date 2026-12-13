@@ -1,0 +1,75 @@
+"""Deterministic, bounded redaction for evidence captured from untrusted sources.
+
+This is a defense-in-depth filter, not a guarantee that arbitrary sensitive data
+has been identified. Callers must still minimize and review collected content.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+REDACTED = "[REDACTED]"
+MAX_DEPTH = 32
+MAX_ITEMS = 10_000
+_SECRET_KEYS = {
+    "authorization", "proxy-authorization", "cookie", "set-cookie",
+    "password", "passwd", "secret", "client_secret", "clientsecret",
+    "access_token", "refresh_token", "id_token", "api_key", "apikey",
+    "private_key", "privatekey", "credential", "credentials",
+    "session", "session_id", "sessionid",
+}
+_BEARER = re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}")
+_JWT = re.compile(r"\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b")
+_PEM = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")
+_QUERY_SECRET = re.compile(r"(?i)([?&](?:token|access_token|refresh_token|api_key|apikey|password|secret)=)[^&#\s]+")
+
+class RedactionError(ValueError):
+    """Raised when untrusted evidence exceeds redaction resource limits."""
+
+def _sensitive_key(key: str) -> bool:
+    normalized = key.strip().lower().replace("-", "_")
+    return (
+        normalized in _SECRET_KEYS
+        or normalized.endswith(("_password", "_secret", "_token", "_api_key", "_private_key"))
+    )
+
+def _redact_string(value: str) -> tuple[str, bool]:
+    updated = _BEARER.sub(lambda match: match.group(1) + " " + REDACTED, value)
+    updated = _JWT.sub(REDACTED, updated)
+    updated = _PEM.sub(REDACTED, updated)
+    updated = _QUERY_SECRET.sub(lambda match: match.group(1) + REDACTED, updated)
+    return updated, updated != value
+
+def redact_sensitive(value: Any) -> tuple[Any, bool]:
+    """Return a detached JSON-compatible value with known secret fields/patterns masked."""
+    budget = [0]
+    changed = [False]
+
+    def visit(item: Any, depth: int) -> Any:
+        if depth > MAX_DEPTH:
+            raise RedactionError(f"evidence nesting exceeds {MAX_DEPTH}")
+        budget[0] += 1
+        if budget[0] > MAX_ITEMS:
+            raise RedactionError(f"evidence exceeds {MAX_ITEMS} values")
+        if isinstance(item, dict):
+            result = {}
+            for key, child in item.items():
+                if not isinstance(key, str):
+                    raise RedactionError("evidence object keys must be strings")
+                if _sensitive_key(key):
+                    result[key] = REDACTED
+                    changed[0] = True
+                else:
+                    result[key] = visit(child, depth + 1)
+            return result
+        if isinstance(item, list):
+            return [visit(child, depth + 1) for child in item]
+        if isinstance(item, str):
+            result, did_change = _redact_string(item)
+            changed[0] = changed[0] or did_change
+            return result
+        if item is None or isinstance(item, (bool, int, float)):
+            return item
+        raise RedactionError(f"unsupported evidence value type: {type(item).__name__}")
+
+    return visit(value, 0), changed[0]
