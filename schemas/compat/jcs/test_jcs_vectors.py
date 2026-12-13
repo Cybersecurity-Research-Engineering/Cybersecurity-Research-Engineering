@@ -11,7 +11,7 @@ from core_security_sdk.jcs import (
     strict_jcs_loads,
 )
 
-VECTOR_PATH = pathlib.Path(__file__).resolve().parents[2] / "jcs-vectors.v1.json"
+VECTOR_PATH = pathlib.Path(__file__).resolve().parents[1] / "jcs-vectors.v1.json"
 
 
 class JCSVectorCorpusTests(unittest.TestCase):
