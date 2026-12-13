@@ -22,10 +22,10 @@ Python reference implementation for the ecosystem's shared contracts. The base v
 
 ## Opt-in RFC 8785 canonicalization
 
-Install the pinned optional implementation:
+Run the following from the repository root to install the pinned optional implementation:
 
 ```bash
-python -m pip install -r ../schemas/compat/jcs/requirements.txt
+python -m pip install -r schemas/compat/jcs/requirements.txt
 ```
 
 Then call `core_security_sdk.jcs.canonicalize_jcs(raw_json)` for canonical UTF-8 bytes or `sha256_jcs(raw_json)` for a SHA-256 digest. The API parses strict UTF-8 JSON, rejects duplicate members and non-I-JSON numeric inputs, and does not change legacy audit-event hashes. The Node.js conformance harness uses `canonicalize==5.1.0` and requires Node.js 22 or newer.
