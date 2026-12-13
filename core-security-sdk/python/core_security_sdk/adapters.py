@@ -56,7 +56,7 @@ def bundle_from_observations(source_tool: str, observations: Iterable[dict[str, 
         evidence = create_evidence(
             evidence_id=evidence_id, media_type="application/json", content=payload,
             collected_at=timestamp, collector=source_tool, source_asset_id=asset_id,
-            storage_ref=f"report://evidence/{evidence_id}", redacted=False)
+            storage_ref=f"report://evidence/{evidence_id}", redacted=was_redacted)
         evidence_records.append(evidence)
         evidence_payloads.append({"evidence_id": evidence_id, "content": payload.decode("utf-8")})
         title = safe_observation.get("title")
