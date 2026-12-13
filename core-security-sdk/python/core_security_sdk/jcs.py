@@ -96,7 +96,7 @@ def canonicalize_jcs(raw: str | bytes, *, max_bytes: int = MAX_RECORD_BYTES) -> 
         ) from exc
     try:
         canonical = jcs.canonicalize(value)
-    except (TypeError, ValueError, OverflowError) as exc:
+    except (TypeError, ValueError, OverflowError, RecursionError) as exc:
         raise ContractError("value cannot be represented by RFC 8785") from exc
     if not isinstance(canonical, bytes):
         raise ContractError("JCS implementation returned an unexpected output type")
