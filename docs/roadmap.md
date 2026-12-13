@@ -1,53 +1,56 @@
 # Development Roadmap
 
-This roadmap sequences implementation; dates are planning estimates, not release promises. Work is accepted only when implementation and evidence satisfy the relevant quality gates.
+This roadmap sequences implementation. Dates are planning estimates, not release promises. A listed product is not implemented or release-ready unless its maturity status and evidence say so.
 
 ## Phase 0 — Ecosystem foundation
-- [x] Establish central repository and mission README.
-- [x] Define architecture and shared contract concepts.
-- [x] Define Linux-first support policy.
-- [x] Catalogue planned tools and divisions.
-- [x] Establish security/authorization and contribution policies.
-- [ ] Add versioned JSON Schemas and contract compatibility tests.
-- [ ] Add repository templates, CI baselines, dependency and secret scanning.
+- [x] Establish central repository, mission and divisions.
+- [x] Define shared contract concepts and Linux-first support policy.
+- [x] Establish security, authorization and contribution policies.
+- [x] Create the initial SDK, schemas and prototype tool foundations.
+- [ ] Complete dependency, secret-scanning and repository-template baselines.
+- [ ] Complete independent security review tracked by the ecosystem issue.
 
-## Phase 1 — Shared contracts and first operational tools
-1. core-security-sdk: Asset, Finding, Evidence, Event and AuthorizationScope schemas; validation, versioning, evidence digest verification and audit helpers.
-2. red-surface-scout: explicitly scoped asset inventory and attack-surface change detection.
-3. red-vulnproof: safe validation of suspected vulnerabilities without weaponized exploitation.
-4. blue-exposuregraph: correlate asset inventory, vulnerability data, reachability, identity and controls into explainable exposure paths.
-5. blue-patchverify: independently verify remediation and detect regressions.
-6. blue-logsentinel and red-webprobe remain the initial log-analysis and web-configuration workstreams; avoid parallel implementation overload by sequencing MVPs.
+## Phase 1 — Flagship assurance products
+Build these two products first, as approved in docs/architecture/consolidated-product-portfolio.md.
 
-## Phase 2 — Linux engineering and integration
-- Distribution CI for Ubuntu LTS, Debian stable, Fedora and Arch Linux.
-- Non-root tests and least-privilege checks.
-- Shared Finding and Evidence contracts across the first tools.
-- Cross-tool integration fixtures and deterministic end-to-end tests.
-- Installation, upgrade, rollback and uninstall validation.
+1. **Evidence & Assurance Platform (EvidenceLedger core):** implement evidence registry, provenance, redaction, digest verification, finding/remediation lifecycle, declarative offline replay, configuration comparison and security-claim evaluation. Product specification: docs/specifications/evidence-assurance-platform.md.
+2. **Workflow Authorization Engine (AuthPath core):** implement versioned workflow/policy models, deterministic authorization evaluation, workflow invariants, bounded delegation, synthetic AI-agent tool traces, test generation and offline trace replay. Product specification: docs/specifications/workflow-authorization-engine.md.
+3. Extend shared SDK and schemas only where the two specifications demonstrate a concrete contract requirement. Avoid premature distributed services.
+4. Integrate PatchVerify as an evidence producer and connect AuthPath findings to the Evidence & Assurance Platform through versioned contracts.
 
-## Phase 3 — Expand core capabilities
-- Network monitoring and scoped discovery.
-- Vulnerability lifecycle and assessment reporting.
-- Phishing analysis and threat intelligence triage.
-- Asset registry, policy and audit services when justified by actual integration needs.
+## Phase 2 — Consolidate existing prototypes
+- Reconcile GhostPath and ExposureGraph under the Attack Path Engine without duplicating graph primitives.
+- Integrate SurfaceScout, VulnProof and PatchVerify outputs through native adapters and end-to-end CLI fixtures.
+- Complete shared contract conformance and evidence redaction/provenance review.
+- Validate each tool's epistemic states: potential findings and candidate paths must never be presented as verified compromise.
+- Complete Ubuntu LTS, Debian stable, Fedora and Arch Linux coverage, including non-root behavior.
+
+## Phase 3 — Next consolidated products
+Prioritize based on demonstrated demand and shared foundations:
+- Vulnerability Validation
+- Cloud Security
+- Discovery
+- Threat Intelligence
+- Detection Core
+- APIContractAudit and SupplyChainHunter specialist integrations
 
 ## Phase 4 — Advanced research and operations
-- Incident workflow and SIEM capabilities.
-- Malware static analysis and isolated research lab.
-- Endpoint and cloud security tools.
-- CyberRange, DetectionLab, AIThreatLab and SecurityBench.
+- Fuzzing and protocol/parser robustness research.
+- Incident Response and Malware Analysis.
+- AI Security, keeping agent authorization enforcement in Workflow Authorization Engine.
+- Phishing detection and separately authorized resilience simulation.
+- Container and wireless security assessment.
 
 ## Phase 5 — Integrated platform
-- Correlated assets, findings, evidence, incidents and remediation.
-- RBAC, approval workflows, auditable decision history.
-- Human-approved response actions.
-- Plugin isolation and compatibility contracts.
+- Correlate assets, findings, evidence, incidents and remediation.
+- Add RBAC, approval workflows and auditable decision history.
+- Add human-approved response actions only where justified.
+- Add plugin isolation and compatibility contracts.
 
 ## Definition of done
-A tool is not complete until it has:
+A product is not complete until it has:
 - Clear problem statement, specification and threat model.
-- Functional implementation with no placeholder claims.
+- Functional implementation without placeholder claims.
 - Clean Linux installation and documented supported distributions.
 - Unit, integration, security and adversarial-input tests.
 - Least-privilege behavior and documented permissions.
@@ -57,5 +60,10 @@ A tool is not complete until it has:
 - No unresolved critical security issues.
 - Versioned release notes and rollback guidance.
 
-## Delivery rule
-Maintain balance across Blue Team, Red Team and Research, but do not create empty repositories or dilute quality by starting every tool simultaneously. Complete and validate a small number of foundations and useful tools, then expand using their proven patterns.
+## Delivery rules
+- Do not start every product simultaneously or create empty repositories in bulk.
+- Work on development branches and submit reviewable pull requests.
+- Do not merge or release a draft solely because its CI is green.
+- Preserve uncertainty: model-derived paths are candidates, advisory matches are not proof of exploitability, and evidence digests do not authenticate their producer.
+- Active security testing requires explicit authorization, target scope, exclusions, bounded rates/resources, redirect and DNS/IP boundary enforcement, audit logging and human approval.
+- No stealth, persistence, credential theft, destructive exploitation or unauthorized access.
