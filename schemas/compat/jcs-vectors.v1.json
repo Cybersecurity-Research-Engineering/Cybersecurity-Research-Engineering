@@ -77,6 +77,11 @@
       "id": "lone-surrogate",
       "input": "{\"s\":\"\\uD800\"}",
       "reason": "Invalid Unicode data is not accepted for JCS/I-JSON processing."
+    },
+    {
+      "id": "duplicate-escaped-key",
+      "input": "{\"a\":1,\"\\u0061\":2}",
+      "reason": "Member names are compared after JSON string decoding."
     }
   ]
 }
