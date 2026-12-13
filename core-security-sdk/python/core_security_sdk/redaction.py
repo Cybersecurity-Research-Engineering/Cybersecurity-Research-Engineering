@@ -15,7 +15,8 @@ _SECRET_KEYS = {
     "authorization", "proxy-authorization", "cookie", "set-cookie",
     "password", "passwd", "secret", "client_secret", "clientsecret",
     "access_token", "refresh_token", "id_token", "api_key", "apikey",
-    "private_key", "privatekey", "credential", "credentials",
+    "private_key", "privatekey", "secret_key", "secretkey", "access_key", "accesskey",
+    "credential", "credentials",
     "session", "session_id", "sessionid",
 }
 _BEARER = re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}")
@@ -38,6 +39,7 @@ def _redact_string(value: str) -> tuple[str, bool]:
     updated = _JWT.sub(REDACTED, updated)
     updated = _PEM.sub(REDACTED, updated)
     updated = _QUERY_SECRET.sub(lambda match: match.group(1) + REDACTED, updated)
+    updated = _INLINE_SECRET.sub(lambda match: match.group(1) + match.group(2) + REDACTED, updated)
     return updated, updated != value
 
 def redact_sensitive(value: Any) -> tuple[Any, bool]:
