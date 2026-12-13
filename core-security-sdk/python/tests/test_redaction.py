@@ -24,6 +24,12 @@ class RedactionTests(unittest.TestCase):
         self.assertNotIn("abcdefghijklmnop", result)
         self.assertNotIn("supersecret", result)
 
+    def test_redacts_inline_secret_assignments(self):
+        result, changed = redact_sensitive("password=hunter2 api-key:supersecret")
+        self.assertTrue(changed)
+        self.assertNotIn("hunter2", result)
+        self.assertNotIn("supersecret", result)
+
     def test_redacts_jwt_and_private_key_blocks(self):
         jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.signaturePart123"
         pem = "-----BEGIN PRIVATE KEY-----\nprivate-material\n-----END PRIVATE KEY-----"
