@@ -112,5 +112,23 @@ class ContractTests(unittest.TestCase):
         self.assertFalse(verify_audit_chain([first, changed]))
         self.assertFalse(verify_audit_chain([second, first]))
 
+    def test_strict_json_rejects_overflowing_float(self):
+        with self.assertRaisesRegex(ContractError, "non-finite JSON number"):
+            strict_json_loads('{"n":1e400}')
+
+    def test_strict_json_rejects_lone_surrogates_in_values_and_keys(self):
+        for raw in ('"\\ud800"', '{"\\ud800":1}'):
+            with self.subTest(raw=raw), self.assertRaisesRegex(ContractError, "invalid Unicode"):
+                strict_json_loads(raw)
+
+    def test_strict_json_rejects_invalid_utf8_bytes(self):
+        with self.assertRaises(ContractError):
+            strict_json_loads(b'{"value":"\\xff"}')
+
+    def test_strict_json_rejects_excessive_nesting(self):
+        raw = "[" * 2000 + "0" + "]" * 2000
+        with self.assertRaises(ContractError):
+            strict_json_loads(raw)
+
 if __name__ == "__main__":
     unittest.main()
