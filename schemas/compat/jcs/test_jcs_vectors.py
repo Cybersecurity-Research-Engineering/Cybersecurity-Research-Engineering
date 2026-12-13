@@ -51,6 +51,11 @@ class JCSVectorCorpusTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ContractError):
                 canonicalize_jcs(raw)
 
+    def test_rejects_excessive_nesting(self):
+        raw = "[" * 2000 + "0" + "]" * 2000
+        with self.assertRaises(ContractError):
+            canonicalize_jcs(raw)
+
     def test_rejects_overflowing_floats(self):
         with self.assertRaises(ContractError):
             canonicalize_jcs('{"n":1e400}')
