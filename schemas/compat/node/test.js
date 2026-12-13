@@ -3,8 +3,9 @@ const crypto = require("node:crypto");
 const path = require("node:path");
 const Ajv2020 = require("ajv/dist/2020");
 const addFormats = require("ajv-formats");
-const canonicalize = require("canonicalize");
 
+async function main() {
+const canonicalize = (await import("canonicalize")).default;
 const root = path.resolve(__dirname, "../..");
 const schemaDir = path.join(root, "v1");
 const validDir = path.join(root, "fixtures", "valid");
@@ -212,3 +213,9 @@ for (const reportPath of reportPaths) {
 }
 if (failures) process.exit(1);
 console.log("Node/Ajv: schema fixtures, reports and RFC 8785 vectors passed.");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
