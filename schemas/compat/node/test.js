@@ -173,6 +173,7 @@ for (const vector of jcsVectors.negative || []) {
     failures++;
   } catch (_) { /* Expected rejection before canonicalization or hashing. */ }
 }
+assert((() => { try { new TextDecoder("utf-8", {fatal: true}).decode(Buffer.from([0xff])); return false; } catch (_) { return true; } })(), "Invalid UTF-8 bytes were not rejected");
 for (const raw of ['{"n":9007199254740992}', '{"n":-9007199254740992}']) {
   try { parseStrictJson(raw); console.error("Unsafe integer was accepted:", raw); failures++; }
   catch (_) { /* Expected I-JSON safe-integer rejection. */ }
