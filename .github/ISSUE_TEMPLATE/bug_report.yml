@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible defect in a project component.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include secrets, credentials, private keys, personal data, or sensitive vulnerability details. Use private vulnerability reporting for security issues."
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: Tool, SDK, schema, workflow, or documentation area.
+      placeholder: SurfaceScout / Core Security SDK / schemas
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: Version, tag, or full commit SHA
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Linux distribution/version, architecture, Python/runtime version.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Include safe, minimal commands and redacted output.
+    validations:
+      required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Relevant logs, with sensitive values removed.
+    validations:
+      required: false
