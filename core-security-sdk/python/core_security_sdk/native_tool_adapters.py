@@ -361,8 +361,10 @@ def observations_from_ghost_path(value: Any) -> list[dict[str, Any]]:
         "human": "identity", "service_account": "identity", "service_principal": "identity",
         "managed_identity": "identity", "workload_identity": "identity",
         "machine_identity": "identity", "role": "identity", "group": "identity",
-        "asset": "asset", "cloud_resource": "cloud_resource",
-        "network_entity": "network_entity",
+        "identity": "identity", "principal": "identity", "user": "identity",
+        "service": "identity", "asset": "asset", "host": "asset",
+        "cloud_resource": "cloud_resource", "network_entity": "network_entity",
+        "endpoint": "network_entity",
     }
     for index, raw in enumerate(nodes):
         node = _object(raw, f"report.nodes[{index}]")
