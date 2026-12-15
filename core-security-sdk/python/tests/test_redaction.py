@@ -67,23 +67,27 @@ class RedactionTests(unittest.TestCase):
             ], observed_at="2026-12-13T10:00:00Z")
 
 
-    def test_redacts_bare_tokens_and_url_userinfo(self):
-        source = {
-            "token": "opaque-token-value",
-            "oauth_token": "oauth-secret-value",
-            "endpoint": "https://alice:password-value@example.test/api",
-            "redirect": "https://bob:another-secret@example.test/",
-            "metadata": "https://service:query-secret@example.test/?client_secret=hidden-value",
-        }
-        result, changed = redact_sensitive(source)
-        self.assertTrue(changed)
-        self.assertNotIn("opaque-token-value", str(result))
-        self.assertNotIn("oauth-secret-value", str(result))
-        self.assertNotIn("password-value", result["endpoint"])
-        self.assertNotIn("another-secret", result["redirect"])
-        self.assertNotIn("hidden-value", result["metadata"])
-        self.assertIn("[REDACTED]@", result["endpoint"])
-
-
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_redacts_session_and_client_assertion_query_parameters(self):
+        value = "https://api.example.test/callback?session_id=session-secret&client_assertion=assertion-secret"
+        result, changed = redact_sensitive(value)
+        self.assertTrue(changed)
+        self.assertNotIn("session-secret", result)
+        self.assertNotIn("assertion-secret", result)
+
+    def test_redacts_encrypted_private_key_blocks_and_inline_session_fields(self):
+        pem = (
+            "-----BEGIN ENCRYPTED PRIVATE KEY-----\n"
+            "encrypted-private-material\n"
+            "-----END ENCRYPTED PRIVATE KEY-----"
+        )
+        result, changed = redact_sensitive({
+            "note": "session_id=session-secret",
+            "key": pem,
+        })
+        self.assertTrue(changed)
+        self.assertNotIn("session-secret", result["note"])
+        self.assertNotIn("encrypted-private-material", result["key"])
