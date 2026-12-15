@@ -31,13 +31,19 @@ def _text(value: Any, where: str, *, allow_empty: bool = False, limit: int = 819
     return value
 
 
-def _report(value: Any, mode: str, schemas: tuple[str, ...] = ("1.0",)) -> dict[str, Any]:
+def _report(
+    value: Any,
+    mode: str,
+    schemas: tuple[str, ...] = ("1.0",),
+    *,
+    require_network_activity: bool = True,
+) -> dict[str, Any]:
     report = _object(value, "report")
     if report.get("schema_version") not in schemas:
         raise NativeReportError(f"report.schema_version must be one of {schemas!r}")
     if report.get("mode") != mode:
         raise NativeReportError(f"report.mode must be {mode!r}")
-    if report.get("network_activity") is not False:
+    if require_network_activity and report.get("network_activity") is not False:
         raise NativeReportError("report must explicitly declare network_activity=false")
     return report
 
@@ -267,7 +273,14 @@ def observations_from_exposure_graph(value: Any) -> list[dict[str, Any]]:
 
 
 def observations_from_patch_verify(value: Any) -> list[dict[str, Any]]:
-    report = _report(value, "read_only_native_package_baseline_verification", ("1.1",))
+    report = _report(
+        value,
+        "read_only_native_package_baseline_verification",
+        ("1.1",),
+        require_network_activity=False,
+    )
+    if report.get("system_mutation") is not False:
+        raise NativeReportError("PatchVerify report must explicitly declare system_mutation=false")
     observations = []
     for index, raw in enumerate(_array(report.get("results"), "report.results")):
         item = _object(raw, f"report.results[{index}]")
