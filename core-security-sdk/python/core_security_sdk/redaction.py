@@ -32,10 +32,7 @@ _QUERY_SECRET = re.compile(
     r"client_assertion)=)[^&#\s]+"
 )
 _INLINE_SECRET = re.compile(
-    r"""(?i)(\b(?:password|passwd|secret|secret_key|api[_-]?key|access[_-]?token|"
-    r"refresh[_-]?token|auth[_-]?token|oauth[_-]?token|client[_-]?secret|"
-    r"id[_-]?token|session[_-]?id|client[_-]?assertion|private[_-]?key)\s*[:=]\s*)"""
-    r"""(["']?)[^\s,;}"']+"""
+    r"""(?i)(\b(?:password|passwd|secret|secret_key|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|oauth[_-]?token|client[_-]?secret|id[_-]?token|session[_-]?id|client[_-]?assertion|private[_-]?key)\s*[:=]\s*)(["']?)[^\s,;}"']+"""
 )
 
 
