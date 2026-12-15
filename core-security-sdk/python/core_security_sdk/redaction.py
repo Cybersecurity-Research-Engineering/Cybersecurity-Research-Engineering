@@ -23,7 +23,7 @@ _SECRET_KEYS = {
 _BEARER = re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}")
 _JWT = re.compile(r"\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b")
 _PEM = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")
-_URL_USERINFO = re.compile(r"(?i)(://[^/@\\s:]+:)[^/@\\s]+(@)")
+_URL_USERINFO = re.compile(r"(?i)(://[^/@\s:]+:)[^/@\s]+(@)")
 _QUERY_SECRET = re.compile(r"(?i)([?&](?:token|access_token|refresh_token|api_key|apikey|password|secret)=)[^&#\s]+")
 _INLINE_SECRET = re.compile(r"""(?i)(\b(?:password|passwd|secret|secret_key|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|id[_-]?token)\s*[:=]\s*)(["']?)[^\s,;}"']+""")
 
