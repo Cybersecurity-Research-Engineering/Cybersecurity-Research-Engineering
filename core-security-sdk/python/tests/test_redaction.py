@@ -69,3 +69,25 @@ class RedactionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_redacts_session_and_client_assertion_query_parameters(self):
+        value = "https://api.example.test/callback?session_id=session-secret&client_assertion=assertion-secret"
+        result, changed = redact_sensitive(value)
+        self.assertTrue(changed)
+        self.assertNotIn("session-secret", result)
+        self.assertNotIn("assertion-secret", result)
+
+    def test_redacts_encrypted_private_key_blocks_and_inline_session_fields(self):
+        pem = (
+            "-----BEGIN ENCRYPTED PRIVATE KEY-----\n"
+            "encrypted-private-material\n"
+            "-----END ENCRYPTED PRIVATE KEY-----"
+        )
+        result, changed = redact_sensitive({
+            "note": "session_id=session-secret",
+            "key": pem,
+        })
+        self.assertTrue(changed)
+        self.assertNotIn("session-secret", result["note"])
+        self.assertNotIn("encrypted-private-material", result["key"])
